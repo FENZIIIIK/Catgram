@@ -1,697 +1,2069 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#050a15" />
     <title>CatGram</title>
-    <!-- Подключение Socket.io -->
-    <script src="/socket.io/socket.io.js"></script>
     <style>
-        :root {
-            --primary-color: #6c5ce7;
-            --secondary-color: #a29bfe;
-            --bg-color: #f5f6fa;
-            --chat-bg: #ffffff;
-            --text-color: #2d3436;
-            --glass-bg: rgba(255, 255, 255, 0.75);
-            --glass-border: rgba(255, 255, 255, 0.4);
-            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            --dock-height: 80px;
+      :root {
+        color-scheme: dark;
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        --bg: #080f1d;
+        --panel: #111c2f;
+        --glass: #101a2dea;
+        --input: #ffffff08;
+        --line: #ffffff15;
+        --muted: #8999b2;
+        --blue: #49b6ff;
+        --primary: #1289f7;
+        --wall: linear-gradient(145deg, #09121f, #10263c, #0b1628);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #f4f8ff;
+        background: #040913;
+        font:
+          15px/1.4 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+        overflow: hidden;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        border: 0;
+        background: none;
+        cursor: pointer;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition:
+          transform 0.35s var(--ease),
+          background 0.25s,
+          color 0.25s,
+          filter 0.3s;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button:hover {
+        background: #ffffff09;
+      }
+      button:active {
+        transform: scale(0.958);
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: progress;
+      }
+      input,
+      select {
+        border: 0;
+        background: none;
+        min-width: 0;
+        outline: none;
+      }
+      input::placeholder {
+        color: var(--muted);
+        opacity: 1;
+      }
+      input:-webkit-autofill {
+        -webkit-text-fill-color: white;
+        transition: background-color 99999s;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--blue);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      svg {
+        display: block;
+        flex: none;
+      }
+      .ic {
+        width: 21px;
+        height: 21px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .grow {
+        min-width: 0;
+        flex: 1;
+      }
+      .col {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h2 {
+        font-size: 21px;
+        letter-spacing: -0.5px;
+      }
+      small,
+      .muted {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .round {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        color: var(--muted);
+        flex: none;
+      }
+      .round:hover {
+        color: white;
+      }
+      #sky {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          ellipse at 50% 40%,
+          #091d3b,
+          #050d1e 50%,
+          #020610 95%
+        );
+      }
+      #auth {
+        position: relative;
+        display: grid;
+        place-items: center;
+        height: 100dvh;
+        overflow: auto;
+        padding: 30px 16px;
+      }
+      .card {
+        width: min(432px, 100%);
+        border: 1px solid #9abfff32;
+        border-radius: 32px;
+        background: linear-gradient(
+          150deg,
+          #15243aeb,
+          #0c1526f5 52%,
+          #0d1729f2
+        );
+        box-shadow:
+          0 32px 95px #0007,
+          inset 0 1px 0 #ffffff0b,
+          0 0 85px #006eff0d;
+        padding: 42px 36px 38px;
+        backdrop-filter: blur(30px);
+        animation: appear 0.75s var(--ease);
+        position: relative;
+      }
+      .card:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse 56% 38% at 50% 5%,
+          #118afa18,
+          transparent
+        );
+      }
+      .mark {
+        margin: auto;
+        width: 100px;
+        height: 92px;
+        filter: drop-shadow(0 8px 21px #0095ff4d);
+      }
+      h1 {
+        text-align: center;
+        font-size: 38px;
+        letter-spacing: -1.6px;
+        line-height: 1.15;
+        font-weight: 720;
+        margin: 12px 0 33px;
+      }
+      .tabs {
+        position: relative;
+        display: flex;
+        border-radius: 15px;
+        background: #050c19b8;
+        padding: 4px;
+        margin-bottom: 24px;
+        box-shadow: inset 0 0 0 1px #ffffff09;
+      }
+      .tabs:before {
+        content: "";
+        position: absolute;
+        inset: 4px auto 4px 4px;
+        width: calc(50% - 4px);
+        border-radius: 11px;
+        background: linear-gradient(125deg, #233d5e, #1b304d);
+        box-shadow:
+          inset 0 0 0 1px #79baff27,
+          0 2px 6px #0002;
+        transition: transform 0.45s var(--ease);
+      }
+      .register .tabs:before {
+        transform: translateX(100%);
+      }
+      .tabs button {
+        position: relative;
+        width: 50%;
+        height: 40px;
+        border-radius: 11px;
+        font-weight: 550;
+        color: #90a0b9;
+        font-size: 15px;
+      }
+      .tabs [aria-selected="true"] {
+        color: #63c5ff;
+      }
+      .field,
+      .control {
+        display: flex;
+        gap: 13px;
+        align-items: center;
+        border-radius: 15px;
+        height: 56px;
+        background: var(--input);
+        border: 1px solid #adccff24;
+        padding: 0 16px;
+        transition:
+          border-color 0.3s,
+          box-shadow 0.3s;
+        color: #8a9bb7;
+      }
+      .field input {
+        width: 100%;
+        height: 100%;
+        color: #f7fbff;
+        font-size: 16px;
+      }
+      .field .round {
+        margin-right: -8px;
+      }
+      .field:focus-within,
+      .control:focus {
+        border-color: var(--blue);
+        box-shadow: 0 0 0 3px #1698ff18;
+        color: var(--blue);
+      }
+      #login {
+        gap: 0;
+      }
+      .reveal {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition:
+          grid-template-rows 0.43s var(--ease),
+          opacity 0.3s;
+      }
+      .register .reveal {
+        grid-template-rows: 1fr;
+        opacity: 1;
+      }
+      .reveal > div {
+        overflow: hidden;
+      }
+      .reveal .field {
+        margin-bottom: 14px;
+      }
+      .pass {
+        margin-top: 14px;
+      }
+      .primary {
+        background: linear-gradient(
+          108deg,
+          #19adff,
+          var(--primary) 65%,
+          #2079fc
+        );
+        border-radius: 15px;
+        font-weight: 600;
+        min-height: 50px;
+        box-shadow:
+          0 8px 25px #007bff30,
+          inset 0 1px 0 #ffffff30;
+        color: white;
+      }
+      .primary:hover {
+        background: linear-gradient(108deg, #19adff, var(--primary));
+        filter: brightness(1.12);
+      }
+      #submit {
+        height: 55px;
+        font-size: 17px;
+        margin-top: 24px;
+      }
+      #submit .ic {
+        stroke-width: 2;
+      }
+      .error {
+        font-size: 14px;
+        color: #ff8994;
+        text-align: center;
+      }
+      .error:not(:empty) {
+        margin-top: 14px;
+      }
+      .security {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        left: 0;
+        right: 0;
+        top: calc(100% + 23px);
+        color: #8194af;
+        font-size: 13px;
+      }
+      .security .ic {
+        width: 16px;
+        height: 16px;
+      }
+      #app {
+        height: 100dvh;
+        display: flex;
+        background: var(--bg);
+        animation: appear 0.5s var(--ease);
+      }
+      #sidebar {
+        width: clamp(320px, 31%, 425px);
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+      }
+      header,
+      footer,
+      .glass,
+      dialog {
+        background: var(--glass);
+        backdrop-filter: blur(16px);
+      }
+      header,
+      footer {
+        padding: 12px 16px;
+        z-index: 2;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      header.row {
+        gap: 9px;
+      }
+      #query {
+        margin: 14px 16px;
+        height: 44px;
+        flex: none;
+      }
+      #contacts,
+      #thread,
+      #panel {
+        overflow: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #ffffff18 transparent;
+      }
+      .person,
+      .item {
+        display: flex;
+        justify-content: flex-start;
+        width: 100%;
+        padding: 11px 16px;
+        gap: 13px;
+        text-align: left;
+        align-items: center;
+      }
+      .person.active {
+        background: color-mix(in srgb, var(--primary) 22%, transparent);
+      }
+      .person b,
+      .person small,
+      .clip {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .person small {
+        margin-top: 4px;
+        font-size: 14px;
+      }
+      .avatar {
+        height: 48px;
+        width: 48px;
+        display: grid;
+        place-items: center;
+        flex: none;
+        border-radius: 50%;
+        background: linear-gradient(
+          145deg,
+          hsl(var(--h) 85% 65%),
+          hsl(calc(var(--h) + 38) 75% 42%)
+        );
+        font-size: 18px;
+        font-weight: 650;
+        object-fit: cover;
+        color: white;
+      }
+      .big {
+        width: 78px;
+        height: 78px;
+        font-size: 26px;
+        margin: 0 auto;
+      }
+      .empty {
+        margin: auto;
+        color: var(--muted);
+        text-align: center;
+        padding: 28px;
+      }
+      .empty .mark {
+        width: 72px;
+        margin-bottom: 8px;
+      }
+      #stage {
+        position: relative;
+        display: flex;
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        background: var(--wall) center/cover;
+      }
+      #room {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--wall) center/cover;
+        animation: slide 0.5s var(--ease);
+      }
+      #room header .avatar {
+        width: 40px;
+        height: 40px;
+        font-size: 15px;
+      }
+      #thread {
+        position: relative;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px max(16px, calc((100% - 800px) / 2));
+        gap: 6px;
+        z-index: 1;
+      }
+      #thread > :first-child {
+        margin-top: auto;
+      }
+      .bubble {
+        max-width: 80%;
+        background: var(--panel);
+        border-radius: 18px 18px 18px 5px;
+        padding: 9px 14px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        cursor: pointer;
+      }
+      .bubble.mine {
+        align-self: flex-end;
+        background: color-mix(in srgb, var(--primary) 65%, #142542);
+        border-radius: 18px 18px 5px;
+      }
+      .bubble small {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+        justify-content: flex-end;
+        font-size: 11px;
+        color: #ffffffa6;
+        margin-top: 4px;
+      }
+      .bubble small .ic {
+        width: 15px;
+        height: 15px;
+        color: #ffe0bf;
+      }
+      .fresh {
+        animation: appear 0.35s var(--ease);
+      }
+      .sticker .ic {
+        height: 62px;
+        width: 62px;
+        stroke-width: 1.4;
+        color: #8bdbff;
+        fill: #398bfd55;
+        filter: drop-shadow(0 5px 8px #0003);
+      }
+      .mine .sticker .ic {
+        color: #fff;
+      }
+      footer form {
+        max-width: 800px;
+        margin: auto;
+      }
+      footer input {
+        width: 100%;
+        height: 43px;
+        font-size: 16px;
+      }
+      .send {
+        background: var(--primary);
+        color: white;
+      }
+      .send:hover {
+        background: var(--primary);
+        filter: brightness(1.15);
+      }
+      #stickers {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        max-width: 400px;
+        margin: 10px auto 25px;
+      }
+      #pinned {
+        padding: 9px 20px;
+        color: var(--blue);
+        z-index: 2;
+        flex: none;
+        max-width: 100%;
+      }
+      .accent {
+        color: var(--blue);
+      }
+      #veil {
+        position: fixed;
+        inset: 0;
+        background: #0007;
+        z-index: 5;
+        animation: fade 0.3s;
+      }
+      aside {
+        width: min(345px, 90vw);
+        height: 100%;
+        padding: 30px 16px;
+        overflow: auto;
+        animation: drawer 0.45s var(--ease);
+      }
+      .item {
+        border-radius: 12px;
+        padding: 14px;
+        font-size: 16px;
+      }
+      .item .ic {
+        color: var(--blue);
+      }
+      .switch {
+        width: 42px;
+        height: 24px;
+        background: #ffffff22;
+        border-radius: 20px;
+        margin-left: auto;
+        padding: 3px;
+        transition: background 0.25s;
+      }
+      .switch:before {
+        content: "";
+        display: block;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: white;
+        transition: transform 0.3s var(--ease);
+      }
+      .switch.on {
+        background: var(--primary);
+      }
+      .on:before {
+        transform: translateX(18px);
+      }
+      hr {
+        border: none;
+        border-top: 1px solid var(--line);
+        margin: 18px 0;
+      }
+      dialog {
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        width: min(410px, 94vw);
+        padding: 22px;
+        color: white;
+        box-shadow: 0 24px 70px #0006;
+        max-height: 90dvh;
+      }
+      dialog[open] {
+        animation: appear 0.35s var(--ease);
+      }
+      dialog::backdrop {
+        background: #01060d90;
+        backdrop-filter: blur(4px);
+      }
+      #panel {
+        margin-top: 16px;
+      }
+      #panel .person {
+        padding: 8px 0;
+      }
+      .control {
+        height: 48px;
+        color: white;
+        width: 100%;
+        font-size: 16px;
+      }
+      option {
+        background: var(--bg);
+      }
+      .danger {
+        color: #ff818a;
+      }
+      .swatch {
+        height: 64px;
+        flex: 1;
+        border-radius: 12px;
+        border: 1px solid #ffffff21;
+      }
+      #toast {
+        position: fixed;
+        bottom: 35px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 11px 18px;
+        z-index: 9;
+        border-radius: 14px;
+        background: #273953;
+        box-shadow: 0 4px 20px #0004;
+      }
+      #snow {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      #snow i {
+        position: absolute;
+        top: -6px;
+        border-radius: 50%;
+        background: #ffffff99;
+        animation: fall linear infinite;
+      }
+      #back {
+        display: none;
+      }
+      @keyframes fall {
+        to {
+          transform: translate(60px, 105dvh);
         }
-
-        /* Темная тема (активируется через JS) */
-        body.dark-mode {
-            --bg-color: #1e1e2e;
-            --chat-bg: #2d2d44;
-            --text-color: #dfe6e9;
-            --glass-bg: rgba(30, 30, 46, 0.85);
-            --glass-border: rgba(255, 255, 255, 0.1);
+      }
+      @keyframes fade {
+        from {
+          opacity: 0;
         }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent; }
-        
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            height: 100vh;
-            overflow: hidden;
-            position: relative;
+      }
+      @keyframes appear {
+        from {
+          opacity: 0;
+          transform: translateY(13px) scale(0.975);
         }
-
-        /* --- ЭКРАН ВХОДА (НЕ ИЗМЕНЕН) --- */
-        #auth-screen {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-            transition: opacity 0.5s;
+      }
+      @keyframes slide {
+        from {
+          transform: translateX(100%);
+          box-shadow: -50vw 0 0 50vw #0005;
         }
-        .logo-container { text-align: center; margin-bottom: 30px; }
-        .cat-logo { width: 100px; height: 100px; fill: white; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.2)); }
-        .auth-box {
-            background: rgba(255, 255, 255, 0.95);
-            padding: 30px;
-            border-radius: 20px;
-            width: 90%;
-            max-width: 400px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
-            text-align: center;
+      }
+      @keyframes drawer {
+        from {
+          transform: translateX(-100%);
         }
-        .auth-input {
-            width: 100%;
-            padding: 12px;
-            margin: 10px 0;
-            border: 1px solid #ddd;
-            border-radius: 10px;
-            outline: none;
-            transition: 0.3s;
+      }
+      @media (max-width: 720px) {
+        #sidebar {
+          width: 100%;
+          border: none;
         }
-        .auth-input:focus { border-color: var(--primary-color); }
-        .btn-primary {
-            background: var(--primary-color);
-            color: white;
-            border: none;
-            padding: 12px 25px;
-            border-radius: 10px;
-            cursor: pointer;
-            font-weight: bold;
-            width: 100%;
-            margin-top: 10px;
-            transition: transform 0.2s;
+        #stage {
+          position: absolute;
+          inset: 0;
+          visibility: hidden;
+          background: none;
         }
-        .btn-primary:active { transform: scale(0.98); }
-        .toggle-auth { margin-top: 15px; font-size: 0.9em; color: #666; cursor: pointer; }
-
-        /* --- ГЛАВНЫЙ ЭКРАН (СПИСОК ЧАТОВ) --- */
-        #main-screen {
-            display: none; /* Скрыт до входа */
-            height: 100%;
-            padding-bottom: calc(var(--dock-height) + 20px); /* Отступ под док */
-            overflow-y: auto;
+        #room {
+          visibility: visible;
         }
-
-        .header {
-            padding: 20px;
-            font-size: 24px;
-            font-weight: bold;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+        #back {
+          display: flex;
         }
-
-        .chat-list { padding: 0 15px; }
-        .chat-item {
-            display: flex;
-            align-items: center;
-            padding: 15px;
-            background: var(--chat-bg);
-            margin-bottom: 10px;
-            border-radius: 15px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            cursor: pointer;
-            transition: 0.2s;
+        header,
+        footer {
+          padding: 10px;
         }
-        .chat-item:hover { transform: translateY(-2px); }
-        .avatar {
-            width: 50px; height: 50px;
-            border-radius: 50%;
-            background: #ddd;
-            margin-right: 15px;
-            object-fit: cover;
+        footer {
+          padding-bottom: max(10px, env(safe-area-inset-bottom));
         }
-        .chat-info h3 { font-size: 16px; margin-bottom: 5px; }
-        .chat-info p { font-size: 13px; color: #888; }
-
-        /* --- ОКНО ЧАТА (С ПОДДЕРЖКОЙ СВАЙПА) --- */
-        #chat-window {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: var(--bg-color);
-            z-index: 500;
-            display: flex;
-            flex-direction: column;
-            transform: translateX(100%); /* Скрыт справа */
-            transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-            will-change: transform;
+        .card {
+          padding: 36px 24px 30px;
+          border-radius: 28px;
         }
-        
-        .chat-header {
-            padding: 15px;
-            background: var(--chat-bg);
-            display: flex;
-            align-items: center;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            z-index: 10;
+        #auth {
+          padding: 38px 18px 70px;
         }
-        .back-btn { font-size: 24px; margin-right: 15px; cursor: pointer; }
-        
-        .messages-area {
-            flex: 1;
-            padding: 15px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+        .mark {
+          width: 90px;
+          height: 82px;
         }
-        .message {
-            max-width: 70%;
-            padding: 10px 15px;
-            border-radius: 15px;
-            font-size: 14px;
-            line-height: 1.4;
-            position: relative;
+        h1 {
+          font-size: 34px;
+          margin-bottom: 28px;
         }
-        .msg-in { background: var(--chat-bg); align-self: flex-start; border-bottom-left-radius: 2px; }
-        .msg-out { background: var(--primary-color); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
-
-        /* Панель ввода */
-        .input-area {
-            background: var(--chat-bg);
-            padding: 10px;
-            display: flex;
-            flex-direction: column;
-            position: relative;
+      }
+      @media (max-height: 680px) {
+        .card {
+          padding-block: 24px;
         }
-        .input-row { display: flex; align-items: center; gap: 10px; }
-        .msg-input {
-            flex: 1;
-            padding: 10px 15px;
-            border-radius: 20px;
-            border: 1px solid #ddd;
-            outline: none;
-            background: var(--bg-color);
-            color: var(--text-color);
+        .mark {
+          height: 64px;
         }
-        .icon-btn {
-            background: none; border: none; font-size: 24px; cursor: pointer; color: var(--primary-color);
-            padding: 5px;
+        h1 {
+          font-size: 32px;
+          margin: 6px 0 20px;
         }
-
-        /* --- ПАНЕЛЬ СТИКЕРОВ И ЭМОДЗИ --- */
-        .emoji-sticker-panel {
-            height: 0;
-            overflow: hidden;
-            background: var(--chat-bg);
-            transition: height 0.3s ease;
-            border-top: 1px solid rgba(0,0,0,0.1);
+        .security {
+          display: none;
         }
-        .emoji-sticker-panel.open { height: 250px; }
-        
-        .panel-tabs { display: flex; border-bottom: 1px solid rgba(0,0,0,0.1); }
-        .panel-tab {
-            flex: 1; padding: 10px; text-align: center; cursor: pointer; font-weight: bold; font-size: 12px;
-            color: #888;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
         }
-        .panel-tab.active { color: var(--primary-color); border-bottom: 2px solid var(--primary-color); }
-        
-        .panel-content {
-            height: calc(100% - 40px);
-            overflow-y: auto;
-            padding: 10px;
-            display: none;
-        }
-        .panel-content.active { display: block; }
-
-        /* Сетка эмодзи */
-        .emoji-grid {
-            display: grid;
-            grid-template-columns: repeat(8, 1fr);
-            gap: 5px;
-        }
-        .emoji-item { font-size: 24px; text-align: center; cursor: pointer; padding: 5px; }
-        .emoji-item:hover { background: rgba(0,0,0,0.05); border-radius: 5px; }
-
-        /* Сетка стикеров */
-        .sticker-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-        }
-        .sticker-item {
-            width: 100%;
-            aspect-ratio: 1;
-            cursor: pointer;
-            transition: transform 0.2s;
-        }
-        .sticker-item:hover { transform: scale(1.1); }
-        .sticker-item svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.1)); }
-
-        /* --- FLOATING GLASS DOCK (НИЖНИЙ ОСТРОВОК) --- */
-        .glass-dock {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 90%;
-            max-width: 400px;
-            height: 70px;
-            background: var(--glass-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--glass-border);
-            border-radius: 35px;
-            box-shadow: var(--shadow);
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            z-index: 900;
-            padding: 0 10px;
-        }
-
-        .dock-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            color: #888;
-            cursor: pointer;
-            transition: 0.3s;
-            width: 60px;
-        }
-        .dock-item svg { width: 24px; height: 24px; fill: currentColor; transition: 0.3s; }
-        .dock-item span { font-size: 10px; margin-top: 4px; opacity: 0; transition: 0.3s; }
-        
-        .dock-item.active { color: var(--primary-color); transform: translateY(-5px); }
-        .dock-item.active svg { fill: var(--primary-color); }
-        .dock-item.active span { opacity: 1; }
-
-        /* --- МОДАЛЬНЫЕ ОКНА (ПРОФИЛЬ / НАСТРОЙКИ) --- */
-        .modal-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.5);
-            z-index: 950;
-            display: none;
-            justify-content: center;
-            align-items: center;
-            backdrop-filter: blur(5px);
-        }
-        .modal-card {
-            background: var(--chat-bg);
-            width: 90%; max-width: 400px;
-            border-radius: 20px;
-            padding: 25px;
-            box-shadow: var(--shadow);
-            animation: popIn 0.3s ease;
-        }
-        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-        
-        .modal-title { font-size: 20px; font-weight: bold; margin-bottom: 20px; text-align: center; }
-        .setting-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-        .close-modal { margin-top: 20px; width: 100%; }
-
-        /* Анимация снега (если включена) */
-        .snowflake { position: fixed; top: -10px; color: white; font-size: 1em; animation: fall linear infinite; z-index: 1; pointer-events: none; }
-        @keyframes fall { to { transform: translateY(100vh); } }
-
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
+    <svg
+      width="0"
+      height="0"
+      style="position: absolute"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <linearGradient id="ice" x2=".8" y2="1">
+          <stop stop-color="#88f5ff" />
+          <stop offset=".5" stop-color="#27caff" />
+          <stop offset="1" stop-color="#0874ff" />
+        </linearGradient>
+        <linearGradient id="sea" x1="1" x2=".3" y2="1">
+          <stop stop-color="#67ecff" />
+          <stop offset=".48" stop-color="#14a6ff" />
+          <stop offset="1" stop-color="#1352ef" />
+        </linearGradient>
+        <symbol id="logo" viewBox="0 0 110 100">
+          <path
+            fill="url(#ice)"
+            d="M6 8Q5 3 10 5L39 22L55 19L71 22L100 5Q106 2 104 9L95 68Q94 72 90 74L58 94Q55 96 52 94L19 74Q15 72 15 68Z"
+          />
+          <path
+            fill="url(#sea)"
+            d="M103 6L95 68Q94 72 90 74L58 94Q55 96 52 94L55 63Z"
+          />
+          <path fill="#0276f6" d="M6 6L39 22L19 44Z" opacity=".66" />
+          <path fill="#0878e7" d="M103 6L71 22L83 31Z" />
+          <path fill="#055adb" d="M15 69L55 63L52 94L19 74Q16 72 15 69" />
+          <path fill="#5edfff" d="M15 69L103 6L55 63Z" />
+          <path fill="#d0fcff" d="M15 69L103 6L44 58Z" />
+          <path fill="#053267" d="M55 63L52 94L64 73Z" />
+          <path fill="#78eaff" d="M55 63L103 6L64 73Z" />
+          <path
+            fill="#032758"
+            d="M25 42L43 49Q30 57 25 42M85 42L68 49Q81 57 85 42"
+          />
+        </symbol>
+        <!-- ISC License
 
-    <!-- ЭКРАН ВХОДА (Без изменений в логике) -->
-    <div id="auth-screen">
-        <div class="logo-container">
-            <svg class="cat-logo" viewBox="0 0 24 24">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-5-9c.83 0 1.5-.67 1.5-1.5S7.83 8 7 8s-1.5.67-1.5 1.5S6.17 11 7 11zm3.5 3c.83 0 1.5-.67 1.5-1.5S11.33 11 10.5 11s-1.5.67-1.5 1.5.67 1.5 1.5 1.5zm3.5-3c.83 0 1.5-.67 1.5-1.5S14.83 8 14 8s-1.5.67-1.5 1.5.67 1.5 1.5 1.5z"/>
-                <path d="M9 14c0 1.66 1.34 3 3 3s3-1.34 3-3c0-1.66-1.34-3-3-3s-3 1.34-3 3z" opacity=".3"/>
-            </svg>
-            <h1 style="color:white; margin-top:10px;">CatGram</h1>
-        </div>
-        <div class="auth-box">
-            <h2 id="auth-title">Вход</h2>
-            <input type="text" id="username" class="auth-input" placeholder="Имя пользователя (@username)">
-            <input type="password" id="password" class="auth-input" placeholder="Пароль">
-            <button class="btn-primary" onclick="handleAuth()">Войти</button>
-            <p class="toggle-auth" onclick="toggleAuthMode()">Нет аккаунта? Зарегистрироваться</p>
-        </div>
-    </div>
+Copyright (c) 2026 Lucide Icons and Contributors
 
-    <!-- ГЛАВНЫЙ ЭКРАН -->
-    <div id="main-screen">
-        <div class="header">
-            <span id="page-title">Чаты</span>
-            <!-- Кнопка создания группы/чата (динамическая) -->
-            <button id="action-btn" class="icon-btn" style="font-size:20px;">+</button>
-        </div>
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
 
-        <!-- Контейнер для списка чатов -->
-        <div id="chat-list-container" class="chat-list">
-            <!-- Чаты загружаются через JS -->
-            <div class="chat-item" onclick="openChat('test_user')">
-                <img src="https://via.placeholder.com/50" class="avatar">
-                <div class="chat-info">
-                    <h3>Test User</h3>
-                    <p>Привет! Как дела?</p>
-                </div>
-            </div>
-        </div>
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-        <!-- Контейнер для поиска -->
-        <div id="search-container" class="chat-list" style="display:none;">
-            <input type="text" class="auth-input" placeholder="Поиск по @username..." oninput="searchUsers(this.value)">
-            <div id="search-results"></div>
-        </div>
-    </div>
+---
 
-    <!-- ОКНО ЧАТА -->
-    <div id="chat-window">
-        <div class="chat-header">
-            <div class="back-btn" onclick="closeChat()">&#8592;</div>
-            <img src="https://via.placeholder.com/40" class="avatar" style="width:40px;height:40px;margin-right:10px;">
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ -->
+        <symbol id="i-user" viewBox="0 0 24 24">
+          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </symbol>
+        <symbol id="i-at-sign" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />
+        </symbol>
+        <symbol id="i-lock-keyhole" viewBox="0 0 24 24">
+          <circle cx="12" cy="16" r="1" />
+          <rect x="3" y="10" width="18" height="12" rx="2" />
+          <path d="M7 10V7a5 5 0 0 1 10 0v3" />
+        </symbol>
+        <symbol id="i-eye" viewBox="0 0 24 24">
+          <path
+            d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"
+          />
+          <circle cx="12" cy="12" r="3" />
+        </symbol>
+        <symbol id="i-eye-off" viewBox="0 0 24 24">
+          <path
+            d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"
+          />
+          <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+          <path
+            d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"
+          />
+          <path d="m2 2 20 20" />
+        </symbol>
+        <symbol id="i-arrow-right" viewBox="0 0 24 24">
+          <path d="M5 12h14" />
+          <path d="m12 5 7 7-7 7" />
+        </symbol>
+        <symbol id="i-shield-check" viewBox="0 0 24 24">
+          <path
+            d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+          />
+          <path d="m9 12 2 2 4-4" />
+        </symbol>
+        <symbol id="i-search" viewBox="0 0 24 24">
+          <path d="m21 21-4.34-4.34" />
+          <circle cx="11" cy="11" r="8" />
+        </symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24">
+          <path d="M4 5h16" />
+          <path d="M4 12h16" />
+          <path d="M4 19h16" />
+        </symbol>
+        <symbol id="i-square-pen" viewBox="0 0 24 24">
+          <path
+            d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"
+          />
+          <path
+            d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"
+          />
+        </symbol>
+        <symbol id="i-chevron-left" viewBox="0 0 24 24">
+          <path d="m15 18-6-6 6-6" />
+        </symbol>
+        <symbol id="i-x" viewBox="0 0 24 24">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </symbol>
+        <symbol id="i-sticker" viewBox="0 0 24 24">
+          <path
+            d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"
+          />
+          <path d="M15 3v5a1 1 0 0 0 1 1h5" />
+          <path d="M8 13h.01" />
+          <path d="M16 13h.01" />
+          <path d="M10 16s.8 1 2 1c1.3 0 2-1 2-1" />
+        </symbol>
+        <symbol id="i-send-horizontal" viewBox="0 0 24 24">
+          <path d="M22 12H6" />
+          <path
+            d="M3.1 5.43a1 1 0 0 1 1.28-1.35l17 7a1 1 0 0 1 0 1.84l-17 7a1 1 0 0 1-1.28-1.35l2.5-5.28a3 3 0 0 0 0-2.58z"
+          />
+        </symbol>
+        <symbol id="i-users" viewBox="0 0 24 24">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <path d="M16 3.128a4 4 0 0 1 0 7.744" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <circle cx="9" cy="7" r="4" />
+        </symbol>
+        <symbol id="i-pin" viewBox="0 0 24 24">
+          <path d="M12 17v5" />
+          <path
+            d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"
+          />
+        </symbol>
+        <symbol id="i-heart" viewBox="0 0 24 24">
+          <path
+            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"
+          />
+        </symbol>
+        <symbol id="i-thumbs-up" viewBox="0 0 24 24">
+          <path
+            d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88"
+          />
+          <path d="M7 10v12" />
+        </symbol>
+        <symbol id="i-flame" viewBox="0 0 24 24">
+          <path
+            d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"
+          />
+        </symbol>
+        <symbol id="i-star" viewBox="0 0 24 24">
+          <path
+            d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"
+          />
+        </symbol>
+        <symbol id="i-pencil" viewBox="0 0 24 24">
+          <path
+            d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"
+          />
+          <path d="m15 5 4 4" />
+        </symbol>
+        <symbol id="i-trash-2" viewBox="0 0 24 24">
+          <path d="M10 11v6" />
+          <path d="M14 11v6" />
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+          <path d="M3 6h18" />
+          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+        </symbol>
+        <symbol id="i-user-plus" viewBox="0 0 24 24">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <line x1="19" x2="19" y1="8" y2="14" />
+          <line x1="22" x2="16" y1="11" y2="11" />
+        </symbol>
+        <symbol id="i-cat" viewBox="0 0 24 24">
+          <path
+            d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7s4.72.23 6.5 2.23A9 9 0 0 1 12 5"
+          />
+          <path d="M8 14v.5" />
+          <path d="M16 14v.5" />
+          <path d="M11.25 16.25h1.5L12 17z" />
+        </symbol>
+        <symbol id="i-rocket" viewBox="0 0 24 24">
+          <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+          <path
+            d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"
+          />
+          <path
+            d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"
+          />
+          <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05" />
+        </symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24">
+          <path
+            d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"
+          />
+        </symbol>
+        <symbol id="i-coffee" viewBox="0 0 24 24">
+          <path d="M10 2v2" />
+          <path d="M14 2v2" />
+          <path
+            d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"
+          />
+          <path d="M6 2v2" />
+        </symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2" />
+          <path d="M12 20v2" />
+          <path d="m4.93 4.93 1.41 1.41" />
+          <path d="m17.66 17.66 1.41 1.41" />
+          <path d="M2 12h2" />
+          <path d="M20 12h2" />
+          <path d="m6.34 17.66-1.41 1.41" />
+          <path d="m19.07 4.93-1.41 1.41" />
+        </symbol>
+        <symbol id="i-ghost" viewBox="0 0 24 24">
+          <path d="M15 10v1" />
+          <path
+            d="M7.528 20.472a1.6 1.6 0 0 1 2.277 0l1.057 1.056a1.6 1.6 0 0 0 2.276 0l1.057-1.056a1.6 1.6 0 0 1 2.277 0l1.114 1.114a1.4 1.4 0 0 0 2.414-1V10a8 8 0 0 0-16 0v10.586a1.4 1.4 0 0 0 2.414 1z"
+          />
+          <path d="M9 10v1" />
+        </symbol>
+        <symbol id="i-settings" viewBox="0 0 24 24">
+          <path
+            d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"
+          />
+          <circle cx="12" cy="12" r="3" />
+        </symbol>
+        <symbol id="i-palette" viewBox="0 0 24 24">
+          <path
+            d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"
+          />
+          <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+          <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+          <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+          <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+        </symbol>
+        <symbol id="i-log-out" viewBox="0 0 24 24">
+          <path d="m16 17 5-5-5-5" />
+          <path d="M21 12H9" />
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+        </symbol>
+        <symbol id="i-camera" viewBox="0 0 24 24">
+          <path
+            d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"
+          />
+          <circle cx="12" cy="13" r="3" />
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24">
+          <path d="M20 6 9 17l-5-5" />
+        </symbol>
+        <symbol id="i-image" viewBox="0 0 24 24">
+          <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+          <circle cx="9" cy="9" r="2" />
+          <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+        </symbol>
+        <symbol id="i-snowflake" viewBox="0 0 24 24">
+          <path d="m10 20-1.25-2.5L6 18" />
+          <path d="M10 4 8.75 6.5 6 6" />
+          <path d="m14 20 1.25-2.5L18 18" />
+          <path d="m14 4 1.25 2.5L18 6" />
+          <path d="m17 21-3-6h-4" />
+          <path d="m17 3-3 6 1.5 3" />
+          <path d="M2 12h6.5L10 9" />
+          <path d="m20 10-1.5 2 1.5 2" />
+          <path d="M22 12h-6.5L14 15" />
+          <path d="m4 10 1.5 2L4 14" />
+          <path d="m7 21 3-6-1.5-3" />
+          <path d="m7 3 3 6h4" />
+        </symbol>
+        <symbol id="i-rotate-ccw" viewBox="0 0 24 24">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </symbol>
+      </defs>
+    </svg>
+    <canvas id="sky"></canvas>
+    <main id="auth">
+      <section class="card" id="card">
+        <svg class="mark" aria-label="CatGram"><use href="#logo" /></svg>
+        <h1>CatGram</h1>
+        <div class="tabs" role="tablist">
+          <button role="tab" id="enter" aria-selected="true">Вход</button
+          ><button role="tab" id="join" aria-selected="false">
+            Регистрация
+          </button>
+        </div>
+        <form class="col" id="login">
+          <div class="reveal">
             <div>
-                <h3 id="current-chat-name">User</h3>
-                <span style="font-size:12px;color:#888;">в сети</span>
+              <label class="field"
+                ><svg class="ic"><use href="#i-user" /></svg
+                ><input
+                  autocomplete="name"
+                  placeholder="Имя"
+                  maxlength="50"
+                  id="realname"
+                  disabled
+              /></label>
             </div>
+          </div>
+          <label class="field"
+            ><svg class="ic"><use href="#i-at-sign" /></svg
+            ><input
+              id="username"
+              placeholder="@username"
+              aria-label="@username"
+              autocomplete="username"
+              spellcheck="false"
+              autocapitalize="none"
+              maxlength="33"
+              required
+          /></label>
+          <label class="field pass"
+            ><svg class="ic"><use href="#i-lock-keyhole" /></svg
+            ><input
+              id="password"
+              type="password"
+              placeholder="Пароль"
+              autocomplete="current-password"
+              required
+              maxlength="256" /><button
+              class="round"
+              type="button"
+              id="eye"
+              aria-label="Показать пароль"
+            >
+              <svg class="ic"><use href="#i-eye" /></svg></button
+          ></label>
+          <div id="error" class="error" role="alert"></div>
+          <button class="primary" id="submit">
+            <span>Войти</span
+            ><svg class="ic"><use href="#i-arrow-right" /></svg>
+          </button>
+        </form>
+        <div class="security" id="security">
+          <svg class="ic"><use href="#i-shield-check" /></svg>Защищённое
+          соединение
         </div>
-        
-        <div class="messages-area" id="messages-area">
-            <!-- Сообщения -->
+      </section>
+    </main>
+    <main id="app" hidden>
+      <section id="sidebar">
+        <header class="row">
+          <button class="round" id="menu" aria-label="Меню"></button>
+          <h2 class="grow">CatGram</h2>
+          <button
+            id="newchat"
+            class="round accent"
+            aria-label="Новый чат"
+          ></button>
+        </header>
+        <label class="field" id="query"
+          ><svg class="ic"><use href="#i-search" /></svg
+          ><input placeholder="Поиск по имени или @username" id="search"
+        /></label>
+        <div id="contacts"></div>
+      </section>
+      <section id="stage">
+        <div class="empty">
+          <svg class="mark"><use href="#logo" /></svg>Выберите чат для общения
         </div>
-
-        <div class="input-area">
-            <div class="input-row">
-                <button class="icon-btn" onclick="toggleEmojiPanel()">&#128512;</button>
-                <input type="text" class="msg-input" id="msg-input" placeholder="Сообщение...">
-                <button class="icon-btn" onclick="sendMessage()">&#10148;</button>
-            </div>
-            
-            <!-- Панель Эмодзи и Стикеров -->
-            <div class="emoji-sticker-panel" id="emoji-panel">
-                <div class="panel-tabs">
-                    <div class="panel-tab active" onclick="switchPanelTab('stickers')">Стикеры</div>
-                    <div class="panel-tab" onclick="switchPanelTab('emojis')">Эмодзи</div>
-                </div>
-                
-                <!-- Вкладка Стикеров -->
-                <div id="tab-stickers" class="panel-content active">
-                    <div class="sticker-grid" id="sticker-grid">
-                        <!-- SVG стикеры генерируются JS -->
-                    </div>
-                </div>
-
-                <!-- Вкладка Эмодзи -->
-                <div id="tab-emojis" class="panel-content">
-                    <div class="emoji-grid" id="emoji-grid">
-                        <!-- Эмодзи генерируются JS -->
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- НИЖНИЙ ОСТРОВОК (DOCK) -->
-    <div class="glass-dock">
-        <div class="dock-item active" onclick="switchDockTab('chats', this)">
-            <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
-            <span>Чаты</span>
-        </div>
-        <div class="dock-item" onclick="switchDockTab('search', this)">
-            <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-            <span>Поиск</span>
-        </div>
-        <div class="dock-item" onclick="openProfileModal()">
-            <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-            <span>Профиль</span>
-        </div>
-        <div class="dock-item" onclick="openSettingsModal()">
-            <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L5.09 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.58 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
-            <span>Настройки</span>
-        </div>
-    </div>
-
-    <!-- МОДАЛКА ПРОФИЛЯ -->
-    <div id="profile-modal" class="modal-overlay">
-        <div class="modal-card">
-            <div class="modal-title">Мой Профиль</div>
-            <div style="text-align:center; margin-bottom:20px;">
-                <img src="https://via.placeholder.com/80" class="avatar" style="width:80px;height:80px;">
-                <button class="icon-btn" style="font-size:14px;">Изменить фото</button>
-            </div>
-            <input type="text" class="auth-input" placeholder="Имя" value="My Name">
-            <input type="text" class="auth-input" placeholder="@username" value="@mycat">
-            <textarea class="auth-input" placeholder="О себе (Bio)" rows="2"></textarea>
-            <div class="setting-row">
-                <span>Email</span>
-                <input type="email" class="auth-input" style="width:60%;margin:0;" placeholder="mail@example.com">
-            </div>
-            <div class="setting-row">
-                <span>Режим призрака 👻</span>
-                <input type="checkbox">
-            </div>
-            <button class="btn-primary close-modal" onclick="closeModals()">Сохранить</button>
-        </div>
-    </div>
-
-    <!-- МОДАЛКА НАСТРОЕК -->
-    <div id="settings-modal" class="modal-overlay">
-        <div class="modal-card">
-            <div class="modal-title">Настройки</div>
-            <div class="setting-row">
-                <span>Темная тема 🌙</span>
-                <input type="checkbox" onchange="document.body.classList.toggle('dark-mode')">
-            </div>
-            <div class="setting-row">
-                <span>Снег ❄️</span>
-                <input type="checkbox" id="snow-toggle" onchange="toggleSnow()">
-            </div>
-            <div class="setting-row">
-                <span>Цвет акцента</span>
-                <input type="color" value="#6c5ce7" onchange="document.documentElement.style.setProperty('--primary-color', this.value)">
-            </div>
-            <button class="btn-primary" style="background:#ff7675;" onclick="logout()">Выйти из аккаунта</button>
-            <button class="btn-primary close-modal" style="background:#ddd; color:#333;" onclick="closeModals()">Закрыть</button>
-        </div>
-    </div>
-
+        <article id="room" hidden>
+          <div id="snow"></div>
+          <header class="row">
+            <button class="round" id="back" aria-label="Назад"></button
+            ><button
+              id="details"
+              class="row grow"
+              style="text-align: left; justify-content: start"
+            ></button
+            ><button
+              class="round"
+              id="closechat"
+              aria-label="Закрыть чат"
+            ></button>
+          </header>
+          <button hidden class="glass" id="pinned"></button>
+          <div id="thread"></div>
+          <footer>
+            <div id="stickers" hidden></div>
+            <form class="row" id="composer">
+              <button
+                class="round"
+                type="button"
+                id="stick"
+                aria-label="Стикеры"
+              ></button
+              ><input
+                id="text"
+                placeholder="Сообщение"
+                autocomplete="off"
+                maxlength="4000"
+              /><button
+                class="round send"
+                id="send"
+                aria-label="Отправить"
+              ></button>
+            </form>
+          </footer>
+        </article>
+      </section>
+    </main>
+    <div id="veil" hidden><aside class="glass" id="drawer"></aside></div>
+    <dialog id="dialog">
+      <div class="row">
+        <h2 class="grow" id="title"></h2>
+        <button class="round" id="dismiss" aria-label="Закрыть"></button>
+      </div>
+      <div id="panel"></div>
+      <div class="error" id="notice"></div>
+    </dialog>
+    <div id="toast" hidden></div>
+    <script src="/socket.io/socket.io.js"></script>
     <script>
-        // --- ЛОГИКА АВТОРИЗАЦИИ (Оставлена без изменений структуры) ---
-        let isLoginMode = true;
-        function toggleAuthMode() {
-            isLoginMode = !isLoginMode;
-            document.getElementById('auth-title').innerText = isLoginMode ? 'Вход' : 'Регистрация';
-            document.querySelector('.btn-primary').innerText = isLoginMode ? 'Войти' : 'Зарегистрироваться';
-            document.querySelector('.toggle-auth').innerText = isLoginMode ? 'Нет аккаунта? Зарегистрироваться' : 'Уже есть аккаунт? Войти';
+      "use strict";
+      const $ = (id) => document.getElementById(id),
+        esc = (x) =>
+          String(x ?? "").replace(
+            /[&<>"']/g,
+            (c) => "&#" + c.charCodeAt(0) + ";",
+          ),
+        icon = (n) => `<svg class="ic"><use href="#i-${n}"/></svg>`;
+      function sky() {
+        const canvas = $("sky"),
+          w = innerWidth,
+          h = innerHeight,
+          d = Math.min(devicePixelRatio, 2),
+          g = canvas.getContext("2d");
+        canvas.width = w * d;
+        canvas.height = h * d;
+        g.scale(d, d);
+        g.lineCap = "round";
+        let seed = 77;
+        const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        function star(x, y, r, a) {
+          g.fillStyle = `rgba(157,210,255,${a})`;
+          g.beginPath();
+          g.arc(x, y, r, 0, Math.PI * 2);
+          g.fill();
+          if (r > 1.38) {
+            const glow = g.createRadialGradient(x, y, 0, x, y, r * 4.8);
+            glow.addColorStop(0, "#369cff50");
+            glow.addColorStop(1, "#1674ff00");
+            g.fillStyle = glow;
+            g.fillRect(x - r * 4.8, y - r * 4.8, r * 9.6, r * 9.6);
+          }
         }
-
-        function handleAuth() {
-            // Здесь ваша логика Socket.emit('login'...)
-            document.getElementById('auth-screen').style.opacity = '0';
-            setTimeout(() => {
-                document.getElementById('auth-screen').style.display = 'none';
-                document.getElementById('main-screen').style.display = 'block';
-            }, 500);
+        for (let k = 0; k < (w * h) / 1350; k++)
+          star(
+            rnd() * w,
+            rnd() * h,
+            0.25 + rnd() ** 3 * 1.35,
+            0.15 + rnd() * 0.68,
+          );
+        g.globalCompositeOperation = "lighter";
+        for (const mirror of [false, true]) {
+          g.save();
+          if (mirror) {
+            g.translate(w, 0);
+            g.scale(-1, 1);
+          }
+          const p = (x, t) =>
+            h *
+            ((mirror ? 0.39 : 0.57) +
+              0.15 * Math.sin(x * 6.1 - 1.04) +
+              0.22 * x +
+              t * (0.085 + 0.08 * Math.cos(x * 10 + 0.9)) +
+              0.015 * Math.sin(t * 4 + x * 11));
+          const path = (t) => {
+            g.beginPath();
+            for (let j = 0; j <= 150; j++)
+              g.lineTo((w * j) / 150, p(j / 150, t));
+          };
+          const line = (color, width, t) => {
+            const grad = g.createLinearGradient(0, 0, w * 0.8, 0);
+            grad.addColorStop(0, color);
+            grad.addColorStop(0.39, color);
+            grad.addColorStop(1, "transparent");
+            g.strokeStyle = grad;
+            g.lineWidth = width;
+            path(t);
+            g.stroke();
+          };
+          for (let j = 0; j < 30; j++)
+            line("rgba(0,73,255,.019)", 1 + j * j * 0.34, 0);
+          for (let j = 0; j < 125; j++) {
+            const t = (j - 54) / 61;
+            line(
+              `rgba(8,${100 + 50 * Math.cos(t * 5)},255,${0.032 + 0.1 * Math.exp(-t * t * 14)})`,
+              0.55 + rnd() * 0.55,
+              t,
+            );
+          }
+          for (let j = 0; j < 20; j++)
+            line("rgba(23,150,255,.15)", 0.6, rnd() * 1.7 - 0.9);
+          line("#1ebaff99", 1.1, 0);
+          line("#317dff77", 0.8, -0.52);
+          for (let j = 0; j < w * 0.72; j++) {
+            let x = rnd() * 0.52;
+            star(
+              x * w,
+              p(x, (rnd() - 0.5) * 1.5) + (rnd() - 0.5) * 100,
+              rnd() ** 3 * 1.25,
+              0.12 + rnd() * 0.6,
+            );
+          }
+          g.restore();
         }
-
-        function logout() {
-            location.reload();
+      }
+      sky();
+      let resize;
+      onresize = () => {
+        clearTimeout(resize);
+        resize = setTimeout(sky, 120);
+      };
+      $("security").hidden = location.protocol !== "https:";
+      const socket = window.io?.(
+        window.location.origin,
+        document.querySelector('script[src="/api/live"]')
+          ? { transports: ["polling"], upgrade: false }
+          : {},
+      );
+      let reg = false,
+        me,
+        room,
+        chats = [],
+        timer,
+        typingTimer,
+        typing = "",
+        lastTyped = 0,
+        request = 0,
+        revision = 0,
+        settings = {},
+        toastTimer;
+      const botNames = {
+        __proto__: null,
+        cathelperbot: "CatHelperBot",
+        catgamebot: "CatGameBot",
+        botfather: "BotFather",
+      };
+      function note(text) {
+        if ($("dialog").open) {
+          $("notice").textContent = text;
+          return;
         }
-
-        // --- ЛОГИКА ИНТЕРФЕЙСА (НОВАЯ) ---
-
-        // 1. Переключение вкладок Dock
-        function switchDockTab(tabName, element) {
-            // Убираем активный класс у всех
-            document.querySelectorAll('.dock-item').forEach(el => el.classList.remove('active'));
-            // Добавляем текущему
-            element.classList.add('active');
-
-            // Скрываем все контейнеры
-            document.getElementById('chat-list-container').style.display = 'none';
-            document.getElementById('search-container').style.display = 'none';
-            
-            // Показываем нужный
-            if(tabName === 'chats') {
-                document.getElementById('page-title').innerText = 'Чаты';
-                document.getElementById('action-btn').style.display = 'block';
-                document.getElementById('chat-list-container').style.display = 'block';
-            } else if (tabName === 'search') {
-                document.getElementById('page-title').innerText = 'Поиск';
-                document.getElementById('action-btn').style.display = 'none';
-                document.getElementById('search-container').style.display = 'block';
-            }
-            // Профиль и Настройки открывают модалки, контент не меняют
+        if (!me) {
+          $("error").textContent = text;
+          return;
         }
-
-        // 2. Открытие/Закрытие Чата + Swipe Logic
-        const chatWindow = document.getElementById('chat-window');
-        let startX = 0;
-        let currentX = 0;
-        let isDragging = false;
-
-        function openChat(userName) {
-            document.getElementById('current-chat-name').innerText = userName;
-            chatWindow.style.transform = 'translateX(0)';
-            // Сброс панели эмодзи
-            document.getElementById('emoji-panel').classList.remove('open');
+        $("toast").textContent = text;
+        $("toast").hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => ($("toast").hidden = true), 3200);
+      }
+      async function api(event, p = {}) {
+        let r;
+        try {
+          r = await socket.timeout(12000).emitWithAck(event, p);
+        } catch {
+          note("Нет соединения с сервером. Повторите попытку.");
+          return;
         }
-
-        function closeChat() {
-            chatWindow.style.transform = 'translateX(100%)';
+        if (!r.ok) {
+          if (r.error === "Сессия завершена") reset();
+          note(r.error);
+          return;
         }
-
-        // Обработчики свайпа
-        chatWindow.addEventListener('touchstart', (e) => {
-            // Разрешаем свайп только если мы в начале скролла или панель эмодзи закрыта
-            if(document.getElementById('emoji-panel').classList.contains('open')) return;
-            
-            startX = e.touches[0].clientX;
-            isDragging = true;
-            chatWindow.style.transition = 'none'; // Отключаем плавность для мгновенной реакции
+        return r;
+      }
+      function mode(v) {
+        reg = v;
+        $("card").classList.toggle("register", v);
+        $("enter").setAttribute("aria-selected", !v);
+        $("join").setAttribute("aria-selected", v);
+        $("realname").disabled = !v;
+        $("realname").required = v;
+        $("password").placeholder = v ? "Придумайте пароль" : "Пароль";
+        $("password").autocomplete = v ? "new-password" : "current-password";
+        $("submit").firstElementChild.textContent = v
+          ? "Зарегистрироваться"
+          : "Войти";
+        $("error").textContent = "";
+      }
+      $("enter").onclick = () => mode(false);
+      $("join").onclick = () => mode(true);
+      $("eye").onclick = () => {
+        const show = $("password").type === "password";
+        $("password").type = show ? "text" : "password";
+        $("eye").innerHTML = icon(show ? "eye-off" : "eye");
+        $("eye").ariaLabel = show ? "Скрыть пароль" : "Показать пароль";
+      };
+      $("login").onsubmit = async (e) => {
+        e.preventDefault();
+        $("error").textContent = "";
+        $("submit").disabled = true;
+        const result = await api(reg ? "auth:register" : "auth:login", {
+          username: $("username").value,
+          password: $("password").value,
+          name: $("realname").value,
         });
-
-        chatWindow.addEventListener('touchmove', (e) => {
-            if (!isDragging) return;
-            currentX = e.touches[0].clientX;
-            let diff = currentX - startX;
-            
-            // Разрешаем тянуть только вправо
-            if (diff > 0) {
-                chatWindow.style.transform = `translateX(${diff}px)`;
-            }
+        $("submit").disabled = false;
+        if (result) start(result);
+      };
+      function reset() {
+        localStorage.removeItem("cgSession");
+        location.reload();
+      }
+      function start(r) {
+        localStorage.setItem("cgSession", r.token);
+        me = r.me;
+        $("login").reset();
+        $("auth").hidden = $("sky").hidden = true;
+        $("app").hidden = false;
+        try {
+          settings = JSON.parse(localStorage.getItem("theme:" + me.id)) || {};
+        } catch {}
+        apply();
+        list();
+      }
+      socket?.on("connect", async () => {
+        const token = localStorage.getItem("cgSession");
+        if (token) {
+          const r = await api("auth:resume", { token });
+          if (r) {
+            if (room) closeRoom();
+            start(r);
+          }
+        }
+      });
+      socket?.on("update", (id) => {
+        list();
+        if (room?.id === id) openRoom(id);
+      });
+      socket?.on("typing", (data) => {
+        if (data.chat !== room?.id || data.uid === me.id) return;
+        typing =
+          (room.type === "group" ? person(data.uid).name + " " : "") +
+          "печатает...";
+        header();
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(() => {
+          typing = "";
+          if (room) header();
+        }, 2200);
+      });
+      for (const [id, i] of Object.entries({
+        menu: "menu",
+        newchat: "square-pen",
+        back: "chevron-left",
+        closechat: "x",
+        dismiss: "x",
+        stick: "sticker",
+        send: "send-horizontal",
+      }))
+        $(id).innerHTML = icon(i);
+      const time = (n) =>
+        new Date(+n).toLocaleTimeString("ru", {
+          hour: "2-digit",
+          minute: "2-digit",
         });
-
-        chatWindow.addEventListener('touchend', (e) => {
-            if (!isDragging) return;
-            isDragging = false;
-            chatWindow.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)'; // Возвращаем плавность
-            
-            let diff = currentX - startX;
-            if (diff > window.innerWidth * 0.3) {
-                closeChat(); // Свайпнули достаточно далеко
-            } else {
-                chatWindow.style.transform = 'translateX(0)'; // Возврат назад
-            }
-            // Сброс координат
-            startX = 0; currentX = 0;
+      function avatar(u, big = false) {
+        const cls = "avatar" + (big ? " big" : ""),
+          name = u.name || u.id;
+        let hue = 190;
+        for (const c of name) hue = (hue * 37 + c.charCodeAt(0)) % 360;
+        return u.avatar
+          ? `<img alt="" class="${cls}" src="${esc(u.avatar)}">`
+          : `<span class="${cls}" style="--h:${hue}">${esc(
+              name
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((x) => Array.from(x)[0])
+                .join("")
+                .toUpperCase(),
+            )}</span>`;
+      }
+      function button(html, fn, cls = "item") {
+        const b = document.createElement("button");
+        b.className = cls;
+        b.innerHTML = html;
+        b.type = "button";
+        b.onclick = fn;
+        return b;
+      }
+      function contact(u, sub, extra = "") {
+        return (
+          avatar(u) +
+          `<span class="grow"><b>${esc(u.name)}</b><small>${esc(sub)}</small></span>` +
+          extra
+        );
+      }
+      async function list() {
+        if (!me) return;
+        const rev = ++revision,
+          q = $("search").value.trim(),
+          r = await api(q ? "search" : "list", { q });
+        if (!r || rev !== revision) return;
+        const root = $("contacts");
+        root.replaceChildren();
+        if (q) {
+          for (const u of r.users)
+            root.append(
+              button(
+                contact(u, "@" + (botNames[u.id] || u.id)),
+                () => create({ type: "direct", members: [u.id] }),
+                "person",
+              ),
+            );
+          if (!r.users.length)
+            root.innerHTML = '<div class="empty">Никого не найдено</div>';
+          return;
+        }
+        chats = r.chats;
+        for (const c of chats) {
+          const sub =
+            c.last || (c.type === "group" ? "Группа" : "Начать общение");
+          const b = button(
+            contact(
+              c.peer || c,
+              sub,
+              c.type === "secret"
+                ? icon("lock-keyhole")
+                : c.stamp
+                  ? `<small>${time(c.stamp)}</small>`
+                  : "",
+            ),
+            () => openRoom(c.id),
+            "person" + (room?.id === c.id ? " active" : ""),
+          );
+          b.dataset.chat = c.id;
+          root.append(b);
+        }
+      }
+      $("search").oninput = () => {
+        clearTimeout(timer);
+        timer = setTimeout(list, 190);
+      };
+      function modal(title, body = "") {
+        $("notice").textContent = "";
+        $("title").textContent = title;
+        $("panel").innerHTML = body;
+        $("panel").scrollTop = 0;
+        $("veil").hidden = true;
+        if (!$("dialog").open) $("dialog").showModal();
+        return $("panel");
+      }
+      const dismiss = () => $("dialog").close();
+      $("dismiss").onclick = dismiss;
+      $("dialog").onclick = (e) => {
+        if (
+          e.target === $("dialog") &&
+          e.clientX < $("dialog").getBoundingClientRect().left
+        )
+          dismiss();
+      };
+      function form(title, fields, label, fn) {
+        modal(
+          title,
+          `<form class="col" id="fields">${fields}<button class="primary">${label}</button></form>`,
+        );
+        $("fields").onsubmit = async (e) => {
+          e.preventDefault();
+          const b = e.target.querySelector(".primary");
+          b.disabled = true;
+          try {
+            await fn(Object.fromEntries(new FormData(e.target)));
+          } finally {
+            b.disabled = false;
+          }
+        };
+        document.querySelector("#fields input:not([type=file])")?.focus();
+      }
+      const field = (key, hint, type = "text", value = "", required = true) =>
+        `<input class="control" type="${type}" name="${key}" placeholder="${hint}" aria-label="${hint}" value="${esc(value)}" ${required ? "required" : ""} maxlength="${key === "text" ? 4000 : key === "name" ? 50 : 256}">`;
+      function item(label, i, fn, on) {
+        $("panel").append(
+          button(icon(i) + label + (on == null ? "" : toggle(on)), fn),
+        );
+      }
+      async function create(p) {
+        const r = await api("create", p);
+        if (r) {
+          dismiss();
+          $("search").value = "";
+          list();
+          openRoom(r.id);
+        }
+      }
+      function createGroup() {
+        form(
+          "Новая группа",
+          field("name", "Название группы") +
+            field("members", "@username, @username") +
+            "<small>Перечислите участников через запятую</small>",
+          "Создать",
+          (v) =>
+            create({
+              ...v,
+              type: "group",
+              members: v.members.split(/[,\s]+/).filter(Boolean),
+            }),
+        );
+      }
+      function secret() {
+        form(
+          "Секретный чат",
+          field("username", "@username") +
+            field("password", "Пароль чата", "password") +
+            '<label class="col">Удалять сообщения через<select class="control" name="ttl"><option value="10">10 секунд</option><option value="30">30 секунд</option><option selected value="60">1 минуту</option><option value="300">5 минут</option><option value="3600">1 час</option><option value="86400">24 часа</option></select></label><small>Сообщите пароль собеседнику отдельно. Таймер запускается при отправке. Чат защищён паролем, без сквозного шифрования.</small>',
+          "Создать",
+          (v) =>
+            create({
+              ...v,
+              type: "secret",
+              ttl: +v.ttl,
+              members: [v.username],
+            }),
+        );
+      }
+      $("newchat").onclick = () => {
+        modal("Новый чат");
+        item("Найти собеседника", "search", () => {
+          dismiss();
+          $("search").focus();
         });
-
-        // 3. Панель Стикеров и Эмодзи
-        function toggleEmojiPanel() {
-            document.getElementById('emoji-panel').classList.toggle('open');
+        item("Новая группа", "users", createGroup);
+        item("Секретный чат", "lock-keyhole", secret);
+      };
+      const person = (id) =>
+        room.people.find((x) => x.id === id) || { id, name: id };
+      const admin = () => room.owner === me.id || room.admins?.includes(me.id);
+      const peer = () =>
+        room.type === "group" ? room : room.people.find((u) => u.id !== me.id);
+      function header() {
+        const p = peer();
+        $("details").innerHTML =
+          avatar(p) +
+          `<span class="grow"><b class="clip">${esc(p.name)}</b><small class="clip">${esc(typing || (room.type === "secret" ? `Секретный чат · ${room.ttl} с` : room.type === "group" ? `Участники: ${room.people.length}` : p.bot ? "бот" : room.online ? "в сети" : "@" + p.id))}</small></span>`;
+      }
+      function closeRoom() {
+        request++;
+        if (room?.type === "secret") api("lock", { chat: room.id });
+        room = null;
+        $("room").hidden = true;
+        $("thread").replaceChildren();
+        $("stickers").hidden = true;
+        typing = "";
+        list();
+      }
+      $("back").onclick = $("closechat").onclick = closeRoom;
+      async function openRoom(id, password) {
+        const n = ++request,
+          r = await api("open", { chat: id, password });
+        if (n !== request || !r) return;
+        if (r.locked) {
+          form(
+            "Секретный чат",
+            field("password", "Пароль чата", "password"),
+            "Открыть",
+            (v) => openRoom(id, v.password),
+          );
+          return;
         }
-
-        function switchPanelTab(tab) {
-            document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.panel-content').forEach(c => c.classList.remove('active'));
-            
-            // Находим нужную вкладку по тексту (упрощенно) или индексу
-            if(tab === 'stickers') {
-                document.querySelectorAll('.panel-tab')[0].classList.add('active');
-                document.getElementById('tab-stickers').classList.add('active');
-            } else {
-                document.querySelectorAll('.panel-tab')[1].classList.add('active');
-                document.getElementById('tab-emojis').classList.add('active');
-            }
+        const changed = room?.id !== id;
+        if (changed) {
+          if (room?.type === "secret") api("lock", { chat: room.id });
+          dismiss();
+          $("room").hidden = false;
+          $("room").style.animation = "none";
+          void $("room").offsetHeight;
+          $("room").style.animation = "";
+          $("text").value = "";
+          $("stickers").hidden = true;
+          typing = "";
+          document
+            .querySelectorAll("[data-chat]")
+            .forEach((b) =>
+              b.classList.toggle("active", b.dataset.chat === id),
+            );
         }
-
-        // Генерация контента панелей
-        function initPanels() {
-            // Эмодзи
-            const emojis = ['😀','😂','😍','😎','😭','😡','👍','👎','🔥','❤️','💩','👻','🐱','🐶','🚀','🌈'];
-            const emojiGrid = document.getElementById('emoji-grid');
-            emojis.forEach(em => {
-                let div = document.createElement('div');
-                div.className = 'emoji-item';
-                div.innerText = em;
-                div.onclick = () => insertText(em);
-                emojiGrid.appendChild(div);
-            });
-
-            // Стикеры (SVG с градиентами)
-            const stickerGrid = document.getElementById('sticker-grid');
-            // Пример генерации 16 стикеров
-            for(let i=0; i<16; i++) {
-                let div = document.createElement('div');
-                div.className = 'sticker-item';
-                // Создаем простой SVG котика с разным цветом
-                let hue = (i * 25) % 360;
-                div.innerHTML = `
-                <svg viewBox="0 0 100 100">
-                    <defs>
-                        <linearGradient id="grad${i}" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" style="stop-color:hsl(${hue}, 70%, 60%);stop-opacity:1" />
-                            <stop offset="100%" style="stop-color:hsl(${hue+40}, 70%, 80%);stop-opacity:1" />
-                        </linearGradient>
-                    </defs>
-                    <circle cx="50" cy="50" r="45" fill="url(#grad${i})" />
-                    <path d="M30 40 Q40 30 50 40 Q60 30 70 40" stroke="white" stroke-width="3" fill="none"/>
-                    <circle cx="35" cy="55" r="5" fill="white"/>
-                    <circle cx="65" cy="55" r="5" fill="white"/>
-                    <path d="M45 65 Q50 70 55 65" stroke="white" stroke-width="3" fill="none"/>
-                </svg>`;
-                div.onclick = () => sendSticker(i); // Функция отправки
-                stickerGrid.appendChild(div);
-            }
+        room = r.room;
+        header();
+        render(changed);
+      }
+      function render(changed) {
+        const feed = $("thread"),
+          bottom =
+            changed ||
+            feed.scrollHeight - feed.scrollTop - feed.clientHeight < 90,
+          old = new Set([...feed.children].map((x) => x.id));
+        const frag = document.createDocumentFragment();
+        $("pinned").hidden = true;
+        for (const m of room.messages) {
+          if (m.expires && m.expires <= Date.now()) continue;
+          const mine = m.author === me.id,
+            b = document.createElement("div");
+          b.id = m.id;
+          b.className =
+            "bubble" +
+            (mine ? " mine" : "") +
+            (!changed && !old.has(m.id) ? " fresh" : "");
+          const counts = {};
+          for (const i of Object.values(m.body.reactions))
+            counts[i] = (counts[i] || 0) + 1;
+          b.innerHTML =
+            (!mine && room.type === "group"
+              ? `<b class="accent">${esc(person(m.author).name)}</b><br>`
+              : "") +
+            (m.body.sticker
+              ? `<div class="sticker">${icon(m.body.sticker)}</div>`
+              : esc(m.body.text)) +
+            `<small>${Object.entries(counts)
+              .map(([i, k]) => icon(i) + k)
+              .join(
+                " ",
+              )} ${m.body.edited ? "изм. " : ""}${m.expires ? '<span data-end="' + m.expires + '"></span>' : ""}${time(m.stamp)}</small>`;
+          b.onclick = () => actions(m);
+          b.oncontextmenu = (e) => {
+            e.preventDefault();
+            actions(m);
+          };
+          frag.append(b);
+          if (m.id === room.pin) {
+            $("pinned").hidden = false;
+            $("pinned").innerHTML =
+              icon("pin") +
+              `<span class="clip">${esc(m.body.text || "Стикер")}</span>`;
+            $("pinned").onclick = () =>
+              b.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
         }
-
-        function insertText(text) {
-            const input = document.getElementById('msg-input');
-            input.value += text;
-            input.focus();
+        feed.replaceChildren(frag);
+        if (!feed.children.length)
+          feed.innerHTML =
+            '<div class="glass" style="margin:auto;border-radius:16px;padding:12px 18px">Начните общение</div>';
+        if (bottom) feed.scrollTop = feed.scrollHeight;
+      }
+      setInterval(() => {
+        if (!room?.ttl) return;
+        document.querySelectorAll("[data-end]").forEach((s) => {
+          const t = Math.ceil((+s.dataset.end - Date.now()) / 1000);
+          if (t <= 0) {
+            room.messages = room.messages.filter(
+              (m) => !m.expires || m.expires > Date.now(),
+            );
+            render(false);
+          } else s.textContent = t + " с · ";
+        });
+      }, 500);
+      async function act(event, props) {
+        const result = await api(event, { chat: room.id, ...props });
+        if (result) dismiss();
+      }
+      function actions(m) {
+        const id = m.id;
+        modal(
+          "Сообщение",
+          '<div class="row" id="reactions" style="justify-content:space-evenly;margin-bottom:12px"></div>',
+        );
+        for (const i of ["heart", "thumbs-up", "flame", "star"])
+          $("reactions").append(
+            button(
+              icon(i),
+              () => act("react", { id, icon: i }),
+              "round" + (m.body.reactions[me.id] === i ? " accent" : ""),
+            ),
+          );
+        if (room.type !== "group" || admin())
+          item(room.pin === id ? "Открепить" : "Закрепить", "pin", () =>
+            act("pin", { id }),
+          );
+        if (me.id === m.author && !m.body.sticker)
+          item("Редактировать", "pencil", () =>
+            form(
+              "Редактировать",
+              field("text", "Сообщение", "text", m.body.text),
+              "Сохранить",
+              (v) => act("edit", { id, ...v }),
+            ),
+          );
+        if (me.id === m.author || admin())
+          item("Удалить", "trash-2", () => act("delete", { id }));
+      }
+      $("details").onclick = () => {
+        const p = peer();
+        modal(
+          room.type === "group" ? "Группа" : "Профиль",
+          avatar(p, true) +
+            `<h2 style="text-align:center;margin:12px">${esc(p.name)}</h2>`,
+        );
+        if (room.type !== "group") {
+          $("panel").insertAdjacentHTML(
+            "beforeend",
+            `<center>@${esc(botNames[p.id] || p.id)}</center>`,
+          );
+          return;
         }
-
-        function sendSticker(id) {
-            console.log("Sending sticker ID:", id);
-            // Здесь логика socket.emit('sticker', {id: id})
-            // Для демо добавим картинку в чат
-            const area = document.getElementById('messages-area');
-            const msg = document.createElement('div');
-            msg.className = 'message msg-out';
-            msg.style.background = 'transparent';
-            msg.style.padding = '0';
-            msg.innerHTML = `<svg width="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#6c5ce7"/><text x="50" y="60" text-anchor="middle" fill="white" font-size="30">Sticker ${id}</text></svg>`;
-            area.appendChild(msg);
-            area.scrollTop = area.scrollHeight;
-            toggleEmojiPanel(); // Закрыть панель
-        }
-
-        // 4. Модальные окна
-        function openProfileModal() { document.getElementById('profile-modal').style.display = 'flex'; }
-        function openSettingsModal() { document.getElementById('settings-modal').style.display = 'flex'; }
-        function closeModals() { 
-            document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none'); 
-        }
-
-        // 5. Снег
-        function toggleSnow() {
-            const isActive = document.getElementById('snow-toggle').checked;
-            if(isActive) {
-                for(let i=0; i<20; i++) {
-                    let s = document.createElement('div');
-                    s.className = 'snowflake';
-                    s.innerText = '❄';
-                    s.style.left = Math.random()*100 + 'vw';
-                    s.style.animationDuration = (Math.random()*3 + 2) + 's';
-                    s.style.opacity = Math.random();
-                    document.body.appendChild(s);
+        if (admin())
+          item("Добавить участника", "user-plus", () =>
+            form(
+              "Добавить участника",
+              field("username", "@username"),
+              "Добавить",
+              (v) => act("member", { ...v, role: "add" }),
+            ),
+          );
+        for (const u of room.people) {
+          const role =
+            room.owner === u.id
+              ? "Владелец"
+              : room.admins.includes(u.id)
+                ? "Администратор"
+                : "Участник";
+          $("panel").append(
+            button(
+              contact(u, role + " · @" + u.id),
+              () => {
+                if (room.owner === me.id && u.id !== me.id) {
+                  modal(u.name);
+                  item(
+                    room.admins.includes(u.id)
+                      ? "Снять права администратора"
+                      : "Назначить администратором",
+                    "shield-check",
+                    () => act("member", { username: u.id, role: "toggle" }),
+                  );
                 }
-            } else {
-                document.querySelectorAll('.snowflake').forEach(e => e.remove());
+              },
+              "person",
+            ),
+          );
+        }
+      };
+      $("text").oninput = () => {
+        if (Date.now() - lastTyped > 1200) {
+          api("typing", { chat: room.id });
+          lastTyped = Date.now();
+        }
+      };
+      async function send(sticker = "") {
+        const text = sticker ? "" : $("text").value.trim(),
+          chat = room.id;
+        if (!text && !sticker) return;
+        if (!sticker) $("text").value = "";
+        $("stickers").hidden = true;
+        const r = await api("send", { chat, text, sticker });
+        if (room?.id === chat) {
+          if (!r && !$("text").value) $("text").value = text;
+          $("thread").scrollTop = $("thread").scrollHeight;
+        }
+      }
+      $("composer").onsubmit = (e) => {
+        e.preventDefault();
+        send();
+      };
+      $("stick").onclick = () => ($("stickers").hidden = !$("stickers").hidden);
+      for (const i of [
+        "heart",
+        "cat",
+        "star",
+        "rocket",
+        "moon",
+        "flame",
+        "coffee",
+        "sun",
+      ])
+        $("stickers").append(button(icon(i), () => send(i), "sticker"));
+      const toggle = (v) => `<span class="switch ${v ? "on" : ""}"></span>`;
+      function menu() {
+        const d = $("drawer");
+        $("veil").hidden = false;
+        d.innerHTML = "";
+        d.append(
+          button(contact(me, "@" + me.id), profile, "person"),
+          document.createElement("hr"),
+        );
+        for (const [label, i, fn, on] of [
+          ["Новая группа", "users", createGroup],
+          ["Секретный чат", "lock-keyhole", secret],
+          [
+            "Режим призрака",
+            "ghost",
+            async () => {
+              const r = await api("profile", { ...me, ghost: !me.ghost });
+              if (r) {
+                me = r.me;
+                menu();
+                note(
+                  me.ghost
+                    ? "Статус в сети и набор текста скрыты"
+                    : "Статус снова виден",
+                );
+              }
+            },
+            me.ghost,
+          ],
+          ["Настройки", "settings", preferences],
+          ["Оформление", "palette", theme],
+        ])
+          d.append(
+            button(icon(i) + label + (on == null ? "" : toggle(on)), fn),
+          );
+        d.append(
+          document.createElement("hr"),
+          button(icon("log-out") + "Выйти", logout, "item danger"),
+        );
+      }
+      $("menu").onclick = menu;
+      $("veil").onclick = (e) => {
+        if (e.target === $("veil")) $("veil").hidden = true;
+      };
+      document.onkeydown = (e) => {
+        if (e.key === "Escape" && !$("dialog").open) {
+          if (!$("veil").hidden) $("veil").hidden = true;
+          else if (room) closeRoom();
+        }
+      };
+      function logout() {
+        modal("Выйти из CatGram?");
+        item("Выйти", "log-out", async () => {
+          if (await api("auth:logout")) reset();
+        });
+        item("Отмена", "x", dismiss);
+      }
+      function preferences() {
+        modal("Настройки");
+        item("Мой профиль", "user", profile);
+        item("Оформление", "palette", theme);
+        item("Выйти", "log-out", logout);
+      }
+      async function photo(file, size) {
+        const image = await createImageBitmap(file),
+          canvas = document.createElement("canvas"),
+          s = Math.min(1, size / Math.max(image.width, image.height));
+        canvas.width = image.width * s;
+        canvas.height = image.height * s;
+        canvas
+          .getContext("2d")
+          .drawImage(image, 0, 0, canvas.width, canvas.height);
+        image.close();
+        return canvas.toDataURL("image/jpeg", 0.82);
+      }
+      function profile() {
+        let avatarData = me.avatar;
+        form(
+          "Мой профиль",
+          `<button type="button" id="preview">${avatar(me, true)}</button><button type="button" id="upload" class="accent">${icon("camera")}Загрузить фото</button><input hidden type="file" id="picture" accept="image/*"><center class="muted">@${me.id}</center>` +
+            field("name", "Имя", "text", me.name) +
+            field("email", "Email", "email", me.email, false),
+          "Сохранить",
+          async (v) => {
+            const r = await api("profile", { ...me, ...v, avatar: avatarData });
+            if (r) {
+              me = r.me;
+              dismiss();
+              note("Профиль сохранён");
             }
+          },
+        );
+        $("preview").onclick = $("upload").onclick = () => $("picture").click();
+        $("picture").onchange = async (e) => {
+          try {
+            avatarData = await photo(e.target.files[0], 320);
+            $("preview").innerHTML = avatar(
+              { ...me, avatar: avatarData },
+              true,
+            );
+          } catch {
+            note("Выберите изображение");
+          }
+        };
+      }
+      const walls = [
+        "linear-gradient(145deg,#09121f,#10263c,#0b1628)",
+        "linear-gradient(135deg,#241737,#39265c,#0d1021)",
+        "linear-gradient(150deg,#0a171d,#174140,#071722)",
+        "linear-gradient(150deg,#16181e,#30343a,#07080a)",
+      ];
+      function apply() {
+        const s = document.documentElement.style;
+        s.setProperty(
+          "--wall",
+          settings.image
+            ? `url("${settings.image}")`
+            : walls[settings.wall || 0],
+        );
+        s.setProperty("--primary", settings.color || "#1289f7");
+        s.setProperty("--blue", settings.color || "#49b6ff");
+        s.setProperty("--panel", settings.bubble || "#111c2f");
+        $("snow").innerHTML = settings.snow
+          ? Array.from(
+              { length: 65 },
+              () =>
+                `<i style="width:${1 + Math.random() * 3}px;aspect-ratio:1;left:${Math.random() * 100}%;animation-duration:${6 + Math.random() * 9}s;animation-delay:-${Math.random() * 15}s"></i>`,
+            ).join("")
+          : "";
+        try {
+          localStorage.setItem("theme:" + me.id, JSON.stringify(settings));
+        } catch {
+          note("Недостаточно места для обоев");
         }
-
-        // Инициализация
-        initPanels();
-
-        // Заглушка для отправки сообщения
-        function sendMessage() {
-            const input = document.getElementById('msg-input');
-            if(!input.value.trim()) return;
-            
-            const area = document.getElementById('messages-area');
-            const msg = document.createElement('div');
-            msg.className = 'message msg-out';
-            msg.innerText = input.value;
-            area.appendChild(msg);
-            input.value = '';
-            area.scrollTop = area.scrollHeight;
-            
-            // Socket emit logic here...
-        }
+      }
+      function theme() {
+        modal(
+          "Оформление",
+          `<div class="col"><label class="row"><span class="grow">Акцентный цвет</span><input type="color" id="accent" value="${settings.color || "#1289f7"}"></label><label class="row"><span class="grow">Цвет входящих сообщений</span><input type="color" id="bubble" value="${settings.bubble || "#111c2f"}"></label><b>Обои чата</b><div class="row" id="walls"></div><input hidden id="wallfile" type="file" accept="image/*"></div>`,
+        );
+        $("accent").oninput = (e) => {
+          settings.color = e.target.value;
+          apply();
+        };
+        $("bubble").oninput = (e) => {
+          settings.bubble = e.target.value;
+          apply();
+        };
+        walls.forEach((wall, k) => {
+          const b = button(
+            !settings.image && (settings.wall || 0) === k ? icon("check") : "",
+            () => {
+              settings.image = "";
+              settings.wall = k;
+              apply();
+              theme();
+            },
+            "swatch",
+          );
+          b.style.background = wall;
+          b.ariaLabel = "Обои " + (k + 1);
+          $("walls").append(b);
+        });
+        item("Фото из галереи", "image", () => $("wallfile").click());
+        $("wallfile").onchange = async (e) => {
+          try {
+            settings.image = await photo(e.target.files[0], 1600);
+            apply();
+            theme();
+          } catch {
+            note("Выберите изображение");
+          }
+        };
+        item(
+          "Снег в чате",
+          "snowflake",
+          () => {
+            settings.snow = !settings.snow;
+            apply();
+            theme();
+          },
+          settings.snow,
+        );
+        item("Сбросить тему", "rotate-ccw", () => {
+          settings = {};
+          apply();
+          theme();
+        });
+      }
     </script>
-</body>
+  </body>
 </html>
