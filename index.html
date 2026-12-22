@@ -3431,5 +3431,1446 @@ SOFTWARE.
   })();
 })();
 </script>
+    <style>
+  /* ===================== Media Styles ===================== */
+  #micCam,
+  #paperclip {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  #micCam svg,
+  #paperclip svg {
+    pointer-events: none;
+  }
+
+  /* Media render inside bubbles */
+  .cg-media-wrapper {
+    display: block;
+    margin: -4px 0;
+  }
+  .cg-photo {
+    display: block;
+    max-width: 320px;
+    max-height: 400px;
+    width: auto;
+    height: auto;
+    border-radius: 12px;
+    object-fit: cover;
+    cursor: zoom-in;
+    background: #00000033;
+  }
+  .cg-video {
+    display: block;
+    max-width: 320px;
+    max-height: 400px;
+    border-radius: 12px;
+    background: #000;
+  }
+  .cg-caption {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .bubble.cg-media-bubble {
+    padding: 6px;
+  }
+  .bubble.cg-sticker-bubble {
+    background: transparent !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  .bubble.cg-sticker-bubble > small {
+    background: #0f1a2cbb;
+    border-radius: 8px;
+    padding: 2px 6px;
+    margin-top: 2px;
+    backdrop-filter: blur(6px);
+  }
+  .cg-sticker-img {
+    display: block;
+    width: 140px;
+    height: 140px;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 10px #0004);
+  }
+
+  /* Lightbox */
+  .cg-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: #000000e6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    cursor: zoom-out;
+    animation: cg-fade 0.25s ease;
+  }
+  .cg-lightbox img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 12px;
+    box-shadow: 0 20px 60px #000a;
+  }
+
+  /* Voice player */
+  .cg-voice-player {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 210px;
+    padding: 6px 4px;
+  }
+  .cg-voice-play {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--primary, #1289f7);
+    color: #fff;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cg-voice-play .ic {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+    stroke: none;
+  }
+  .cg-voice-progress {
+    position: relative;
+    flex: 1;
+    height: 5px;
+    border-radius: 4px;
+    background: #ffffff22;
+    overflow: hidden;
+    cursor: pointer;
+    min-width: 90px;
+  }
+  .cg-voice-progress-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    background: var(--blue, #49b6ff);
+    border-radius: 4px;
+    transition: width 0.1s linear;
+  }
+  .cg-voice-time {
+    font-size: 12px;
+    color: var(--muted, #8999b2);
+    font-variant-numeric: tabular-nums;
+    flex: none;
+    min-width: 34px;
+    text-align: right;
+  }
+
+  /* Round video player */
+  .cg-round-video-player {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    overflow: hidden;
+    cursor: pointer;
+    background: #000;
+    box-shadow: 0 6px 18px #0006;
+  }
+  .cg-round-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .cg-round-video-overlay-icon {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #00000055;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .cg-round-video-overlay-icon .ic {
+    width: 58px;
+    height: 58px;
+    fill: #fff;
+    stroke: none;
+    filter: drop-shadow(0 4px 10px #0008);
+  }
+
+  /* Voice recording indicator */
+  .cg-voice-indicator {
+    position: fixed;
+    left: 50%;
+    bottom: 90px;
+    transform: translateX(-50%);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border-radius: 999px;
+    background: #131e33e6;
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--line, #ffffff15);
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+    font-size: 16px;
+    box-shadow: 0 12px 32px #0007;
+    animation: cg-appear 0.3s ease;
+  }
+  .cg-rec-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ff3b53;
+    box-shadow: 0 0 10px #ff3b53cc;
+    animation: cg-pulse 1s ease-in-out infinite;
+  }
+  @keyframes cg-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.55; transform: scale(0.85); }
+  }
+
+  /* Round video recording overlay */
+  .cg-round-video-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: #000000b3;
+    backdrop-filter: blur(8px);
+    animation: cg-fade 0.25s ease;
+  }
+  .cg-round-video-viewfinder {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow: 0 0 0 4px var(--primary, #1289f7), 0 10px 40px #000a;
+    background: #000;
+  }
+  .cg-round-video-viewfinder video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+    display: block;
+  }
+  .cg-round-progress {
+    position: absolute;
+    inset: -4px;
+    width: calc(100% + 8px);
+    height: calc(100% + 8px);
+    pointer-events: none;
+  }
+  .cg-round-progress .cg-progress-circle {
+    transition: stroke-dashoffset 0.1s linear;
+  }
+  .cg-round-video-timer {
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-shadow: 0 2px 8px #000;
+  }
+
+  /* Media modal / sticker creator */
+  .cg-media-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #01060db3;
+    backdrop-filter: blur(6px);
+    padding: 20px;
+    animation: cg-fade 0.25s ease;
+  }
+  .cg-media-modal-content {
+    width: min(420px, 100%);
+    max-height: 90dvh;
+    overflow: auto;
+    padding: 22px;
+    border-radius: 24px;
+    background: var(--glass, #101a2dea);
+    border: 1px solid var(--line, #ffffff15);
+    box-shadow: 0 24px 70px #0008;
+    backdrop-filter: blur(16px);
+    animation: cg-appear 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cg-media-modal-content h3 {
+    margin: 0 0 14px;
+    font-size: 18px;
+    letter-spacing: -0.3px;
+  }
+  .cg-media-preview {
+    max-height: 45dvh;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #00000055;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+  .cg-media-preview img {
+    max-width: 100%;
+    max-height: 45dvh;
+    object-fit: contain;
+    display: block;
+  }
+  .cg-media-modal-content .control {
+    background: var(--input, #ffffff08);
+    border: 1px solid #adccff24;
+    border-radius: 15px;
+    padding: 0 16px;
+    height: 48px;
+    width: 100%;
+    color: #fff;
+    font-size: 15px;
+  }
+  .cg-media-modal-content .control:focus {
+    border-color: var(--blue, #49b6ff);
+    box-shadow: 0 0 0 3px #1698ff18;
+  }
+  .cg-sticker-canvas-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 12px;
+    border-radius: 16px;
+    background: repeating-conic-gradient(#16233a 0% 25%, #0d1729 0% 50%) 50% / 20px 20px;
+    margin-top: 12px;
+  }
+  .cg-sticker-canvas-wrap canvas {
+    width: 256px;
+    height: 256px;
+    max-width: 100%;
+    display: block;
+    border-radius: 12px;
+  }
+
+  /* Sticker grid additions */
+  #stickers .cg-sticker-btn {
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 4px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  #stickers .cg-sticker-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+  }
+  #stickers .cg-create-sticker {
+    border: 1.5px dashed var(--blue, #49b6ff);
+    color: var(--blue, #49b6ff);
+    font-size: 30px;
+    font-weight: 300;
+    line-height: 1;
+  }
+
+  @keyframes cg-fade {
+    from { opacity: 0; }
+  }
+  @keyframes cg-appear {
+    from { opacity: 0; transform: translateY(13px) scale(0.975); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cg-lightbox, .cg-media-modal, .cg-media-modal-content, .cg-voice-indicator, .cg-round-video-overlay {
+      animation: none !important;
+    }
+    .cg-rec-dot { animation: none !important; }
+  }
+</style>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===================== Constants ===================== */
+  var PHOTO_PREFIX = '[PHOTO_MSG]:';
+  var VIDEO_PREFIX = '[VIDEO_MSG]:';
+  var STICKER_PREFIX = '[STICKER_IMG]:';
+  var VOICE_PREFIX = '[VOICE]:';
+  var ROUND_VIDEO_PREFIX = '[ROUND_VIDEO]:';
+  var CAPTION_DELIM = '\u0001';
+  var CUSTOM_STICKERS_KEY = 'cgCustomStickers';
+  var VIDEO_DIRECT_LIMIT = 900 * 1024;      // 900 KB — direct send threshold
+  var VIDEO_COMPRESS_BITRATE = 350000;      // 350 kbps for gallery videos
+  var ROUND_VIDEO_BITRATE = 250000;         // 250 kbps for round videos
+  var VOICE_BITRATE = 32000;                // 32 kbps for voice
+  var VOICE_MAX_SECONDS = 60;
+  var ROUND_VIDEO_MAX_SECONDS = 15;
+  var STICKER_SIZE = 256;
+
+  /* ===================== State ===================== */
+  var customStickers = [];
+  var micMode = 'mic';          // 'mic' | 'cam'
+  var recordingState = 'idle';  // 'idle' | 'requesting' | 'recording'
+  var releaseRequested = false;
+  var pressTimer = null;
+
+  var voiceRecorder = null;
+  var voiceChunks = [];
+  var voiceStream = null;
+  var voiceStart = 0;
+  var voiceTimer = null;
+
+  var roundRecorder = null;
+  var roundChunks = [];
+  var roundStream = null;
+  var roundStart = 0;
+  var roundTimer = null;
+
+  /* ===================== SVG helpers ===================== */
+  var SVG_PAPERCLIP = '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>';
+  var SVG_MIC = '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>';
+  var SVG_VIDEO = '<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>';
+  var SVG_PLAY = '<polygon points="6 3 20 12 6 21 6 3"/>';
+  var SVG_PAUSE = '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
+
+  function svgIcon(path, cls) {
+    return '<svg class="' + (cls || 'ic') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg>';
+  }
+
+  /* ===================== Small helpers ===================== */
+  function escHtml(x) {
+    return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) {
+      return '&#' + c.charCodeAt(0) + ';';
+    });
+  }
+
+  function formatTime(sec) {
+    if (!isFinite(sec) || sec < 0) sec = 0;
+    sec = Math.floor(sec);
+    return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+  }
+
+  function blobToDataURL(blob) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(reader.result); };
+      reader.onerror = function () { reject(reader.error); };
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function loadCustomStickers() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(CUSTOM_STICKERS_KEY) || '[]');
+      if (Array.isArray(arr)) customStickers = arr;
+    } catch (e) {
+      customStickers = [];
+    }
+  }
+
+  function saveCustomStickers() {
+    try {
+      localStorage.setItem(CUSTOM_STICKERS_KEY, JSON.stringify(customStickers));
+    } catch (e) {
+      // localStorage may be full
+    }
+  }
+
+  /* ===================== Sending ===================== */
+  async function sendMedia(text) {
+    if (typeof api !== 'function') return false;
+    if (!room || !room.id) return false;
+    try {
+      var r = await api('send', { chat: room.id, text: text, sticker: '' });
+      return !!r;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* ===================== Image compression ===================== */
+  function compressImage(file, maxSide, quality) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        var w = Math.round(img.width * scale);
+        var h = Math.round(img.height * scale);
+        var canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = function () { reject(new Error('image load failed')); };
+      img.src = url;
+    });
+  }
+
+  /* ===================== Video compression ===================== */
+  function compressVideo(file, maxDuration, maxWidth, bitrate) {
+    return new Promise(function (resolve, reject) {
+      var video = document.createElement('video');
+      var url = URL.createObjectURL(file);
+      var done = false;
+      var audioCtx = null;
+
+      function finish(dataUrl) {
+        if (done) return;
+        done = true;
+        URL.revokeObjectURL(url);
+        if (audioCtx) { try { audioCtx.close(); } catch (e) {} }
+        resolve(dataUrl);
+      }
+      function fail(err) {
+        if (done) return;
+        done = true;
+        URL.revokeObjectURL(url);
+        if (audioCtx) { try { audioCtx.close(); } catch (e) {} }
+        reject(err);
+      }
+
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = 'auto';
+      video.src = url;
+
+      video.onloadedmetadata = function () {
+        try {
+          var duration = Math.min(video.duration || maxDuration, maxDuration);
+          var scale = Math.min(1, maxWidth / video.videoWidth);
+          var w = Math.round(video.videoWidth * scale);
+          var h = Math.round(video.videoHeight * scale);
+
+          var canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext('2d');
+
+          var stream = canvas.captureStream(24);
+
+          // Try to attach audio
+          try {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            var source = audioCtx.createMediaElementSource(video);
+            var dest = audioCtx.createMediaStreamDestination();
+            source.connect(dest);
+            dest.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
+          } catch (e) { /* audio is optional */ }
+
+          var mimeType = 'video/webm;codecs=vp8,opus';
+          if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'video/webm';
+          if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = '';
+
+          var options = { videoBitsPerSecond: bitrate };
+          if (mimeType) options.mimeType = mimeType;
+
+          var recorder = new MediaRecorder(stream, options);
+          var chunks = [];
+          recorder.ondataavailable = function (e) {
+            if (e.data && e.data.size > 0) chunks.push(e.data);
+          };
+          recorder.onstop = function () {
+            var blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
+            blobToDataURL(blob).then(finish).catch(fail);
+          };
+          recorder.onerror = function () { fail(new Error('MediaRecorder error')); };
+
+          recorder.start();
+          video.currentTime = 0;
+
+          var playbackPromise = video.play();
+          if (playbackPromise && playbackPromise.catch) {
+            playbackPromise.catch(function () { fail(new Error('play failed')); });
+          }
+
+          var drawLoop = function () {
+            if (video.paused || video.ended || video.currentTime >= duration) {
+              if (recorder.state !== 'inactive') recorder.stop();
+              return;
+            }
+            try { ctx.drawImage(video, 0, 0, w, h); } catch (e) {}
+            requestAnimationFrame(drawLoop);
+          };
+          requestAnimationFrame(drawLoop);
+
+          // Safety stop
+          setTimeout(function () {
+            if (recorder.state !== 'inactive') recorder.stop();
+          }, duration * 1000 + 2500);
+        } catch (err) {
+          fail(err);
+        }
+      };
+
+      video.onerror = function () { fail(new Error('video load error')); };
+    });
+  }
+
+  /* ===================== 1. Paperclip / Gallery ===================== */
+  function addPaperclip() {
+    var composer = document.getElementById('composer');
+    var stickBtn = document.getElementById('stick');
+    if (!composer || !stickBtn) return;
+    if (document.getElementById('paperclip')) return;
+
+    var btn = document.createElement('button');
+    btn.className = 'round';
+    btn.type = 'button';
+    btn.id = 'paperclip';
+    btn.setAttribute('aria-label', 'Прикрепить фото или видео');
+    btn.innerHTML = svgIcon(SVG_PAPERCLIP);
+
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.id = 'cgMediaFile';
+    input.accept = 'image/*,video/*';
+    input.hidden = true;
+
+    input.onchange = function (e) {
+      var file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      if (file.type.indexOf('image/') === 0) {
+        handlePhotoFile(file);
+      } else if (file.type.indexOf('video/') === 0) {
+        handleVideoFile(file);
+      } else {
+        notifyUser('Поддерживаются только фото и видео');
+      }
+    };
+
+    btn.onclick = function () { input.click(); };
+
+    composer.insertBefore(btn, stickBtn);
+    composer.parentElement.appendChild(input);
+  }
+
+  function notifyUser(text) {
+    if (typeof note === 'function') {
+      note(text);
+    } else {
+      alert(text);
+    }
+  }
+
+  async function handlePhotoFile(file) {
+    try {
+      var dataUrl = await compressImage(file, 900, 0.75);
+      showPhotoPreview(dataUrl);
+    } catch (e) {
+      notifyUser('Не удалось обработать фото');
+    }
+  }
+
+  function showPhotoPreview(dataUrl) {
+    // Custom overlay modal to avoid touching the app's dialog state
+    var overlay = document.createElement('div');
+    overlay.className = 'cg-media-modal';
+    overlay.innerHTML =
+      '<div class="cg-media-modal-content">' +
+        '<h3>Отправка фото</h3>' +
+        '<div class="cg-media-preview"><img alt=""></div>' +
+        '<input type="text" class="control" id="cgPhotoCaption" placeholder="Добавить подпись..." maxlength="500" style="margin-top:12px">' +
+        '<div class="row" style="gap:8px;margin-top:12px">' +
+          '<button type="button" class="primary" id="cgPhotoSend" style="flex:1">Отправить</button>' +
+          '<button type="button" class="item" id="cgPhotoCancel">Отмена</button>' +
+        '</div>' +
+      '</div>';
+
+    overlay.querySelector('img').src = dataUrl;
+    document.body.appendChild(overlay);
+
+    overlay.querySelector('#cgPhotoCancel').onclick = function () { overlay.remove(); };
+    overlay.onclick = function (e) { if (e.target === overlay) overlay.remove(); };
+
+    overlay.querySelector('#cgPhotoSend').onclick = async function () {
+      var btn = this;
+      btn.disabled = true;
+      var caption = overlay.querySelector('#cgPhotoCaption').value.trim();
+      var text = PHOTO_PREFIX + dataUrl + (caption ? CAPTION_DELIM + caption : '');
+      var ok = await sendMedia(text);
+      btn.disabled = false;
+      if (ok) {
+        overlay.remove();
+      } else {
+        notifyUser('Не удалось отправить фото');
+      }
+    };
+  }
+
+  async function handleVideoFile(file) {
+    try {
+      if (file.size <= VIDEO_DIRECT_LIMIT) {
+        var dataUrl = await blobToDataURL(file);
+        // Safety: check base64 payload length (socket.io default ~1MB)
+        if (dataUrl.length > 950000) {
+          notifyUser('Видео большое, сжимаю...');
+          var compressed = await compressVideo(file, 12, 480, VIDEO_COMPRESS_BITRATE);
+          await sendMedia(VIDEO_PREFIX + compressed);
+        } else {
+          await sendMedia(VIDEO_PREFIX + dataUrl);
+        }
+      } else {
+        notifyUser('Видео больше 900 КБ — сжимаю до 12 секунд...');
+        var compressed2 = await compressVideo(file, 12, 480, VIDEO_COMPRESS_BITRATE);
+        await sendMedia(VIDEO_PREFIX + compressed2);
+      }
+    } catch (e) {
+      notifyUser('Не удалось отправить видео');
+    }
+  }
+
+  /* ===================== 2. Custom stickers ===================== */
+  function renderCustomStickers() {
+    var stickersEl = document.getElementById('stickers');
+    if (!stickersEl) return;
+
+    // Remove previously rendered custom buttons
+    stickersEl.querySelectorAll('.cg-custom').forEach(function (el) { el.remove(); });
+
+    // Create button (first)
+    var createBtn = document.createElement('button');
+    createBtn.type = 'button';
+    createBtn.className = 'cg-custom cg-sticker-btn cg-create-sticker';
+    createBtn.title = 'Создать стикер';
+    createBtn.setAttribute('aria-label', 'Создать стикер');
+    createBtn.textContent = '+';
+    createBtn.onclick = createCustomSticker;
+    stickersEl.insertBefore(createBtn, stickersEl.firstChild);
+
+    // Custom stickers (after create, before built-in)
+    var ref = createBtn;
+    customStickers.forEach(function (url) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cg-custom cg-sticker-btn';
+      btn.title = 'Отправить стикер';
+      var img = document.createElement('img');
+      img.src = url;
+      img.alt = '';
+      btn.appendChild(img);
+      btn.onclick = async function () {
+        await sendMedia(STICKER_PREFIX + url);
+        var grid = document.getElementById('stickers');
+        if (grid) grid.hidden = true;
+      };
+      stickersEl.insertBefore(btn, ref.nextSibling);
+      ref = btn;
+    });
+  }
+
+  function createCustomSticker() {
+    var overlay = document.createElement('div');
+    overlay.className = 'cg-media-modal';
+    overlay.innerHTML =
+      '<div class="cg-media-modal-content">' +
+        '<h3>Создать стикер</h3>' +
+        '<input type="file" id="cgStickerFile" accept="image/*" hidden>' +
+        '<button type="button" class="primary" id="cgStickerPick" style="width:100%">Выбрать фото</button>' +
+        '<div class="cg-sticker-canvas-wrap" id="cgStickerWrap" style="display:none">' +
+          '<canvas width="' + STICKER_SIZE + '" height="' + STICKER_SIZE + '" id="cgStickerCanvas"></canvas>' +
+        '</div>' +
+        '<input type="text" class="control" id="cgStickerText" placeholder="Текст поверх стикера (необязательно)" maxlength="20" style="margin-top:12px">' +
+        '<div class="row" style="gap:8px;margin-top:12px">' +
+          '<button type="button" class="primary" id="cgStickerSave" style="flex:1">Сохранить</button>' +
+          '<button type="button" class="item" id="cgStickerCancel">Отмена</button>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(overlay);
+
+    var fileInput = overlay.querySelector('#cgStickerFile');
+    var canvas = overlay.querySelector('#cgStickerCanvas');
+    var wrap = overlay.querySelector('#cgStickerWrap');
+    var textInput = overlay.querySelector('#cgStickerText');
+    var currentImg = null;
+
+    function drawSticker() {
+      if (!currentImg) return;
+      var ctx = canvas.getContext('2d');
+      var size = STICKER_SIZE;
+      ctx.clearRect(0, 0, size, size);
+      var scale = Math.min(size / currentImg.width, size / currentImg.height);
+      var w = currentImg.width * scale;
+      var h = currentImg.height * scale;
+      var x = (size - w) / 2;
+      var y = (size - h) / 2;
+      ctx.drawImage(currentImg, x, y, w, h);
+
+      var text = textInput.value.trim();
+      if (text) {
+        var fontSize = Math.min(32, Math.floor(size / 8));
+        ctx.font = 'bold ' + fontSize + 'px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = fontSize / 4.5;
+        ctx.strokeStyle = '#000';
+        ctx.strokeText(text, size / 2, size - 8);
+        ctx.fillStyle = '#fff';
+        ctx.fillText(text, size / 2, size - 8);
+      }
+    }
+
+    overlay.querySelector('#cgStickerPick').onclick = function () { fileInput.click(); };
+    overlay.querySelector('#cgStickerCancel').onclick = function () { overlay.remove(); };
+    overlay.onclick = function (e) { if (e.target === overlay) overlay.remove(); };
+
+    fileInput.onchange = function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () {
+        currentImg = img;
+        wrap.style.display = 'flex';
+        drawSticker();
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); };
+      img.src = url;
+    };
+
+    textInput.oninput = drawSticker;
+
+    overlay.querySelector('#cgStickerSave').onclick = function () {
+      if (!currentImg) { notifyUser('Выберите фото'); return; }
+      drawSticker();
+      var dataUrl = canvas.toDataURL('image/png');
+      customStickers.push(dataUrl);
+      saveCustomStickers();
+      renderCustomStickers();
+      overlay.remove();
+    };
+  }
+
+  /* ===================== 3. Mic / Cam button ===================== */
+  function setupMicCamButton() {
+    var composer = document.getElementById('composer');
+    var sendBtn = document.getElementById('send');
+    if (!composer || !sendBtn) return;
+    if (document.getElementById('micCam')) return;
+
+    var btn = document.createElement('button');
+    btn.className = 'round';
+    btn.type = 'button';
+    btn.id = 'micCam';
+    btn.setAttribute('aria-label', 'Голосовое сообщение');
+    btn.innerHTML = svgIcon(SVG_MIC);
+
+    function onStart(e) {
+      if (recordingState !== 'idle') return;
+      e.preventDefault();
+      clearTimeout(pressTimer);
+      pressTimer = setTimeout(async function () {
+        if (recordingState !== 'idle') return;
+        recordingState = 'requesting';
+        releaseRequested = false;
+        var ok = false;
+        if (micMode === 'mic') ok = await startVoiceRecording();
+        else ok = await startRoundVideoRecording();
+        if (!ok) {
+          recordingState = 'idle';
+          return;
+        }
+        recordingState = 'recording';
+        if (releaseRequested) {
+          stopRecording();
+          recordingState = 'idle';
+        }
+      }, 250);
+    }
+
+    function onEnd(e) {
+      clearTimeout(pressTimer);
+      if (recordingState === 'recording') {
+        stopRecording();
+        recordingState = 'idle';
+      } else if (recordingState === 'requesting') {
+        releaseRequested = true;
+      } else {
+        toggleMicCamMode();
+      }
+    }
+
+    btn.addEventListener('pointerdown', onStart);
+    btn.addEventListener('pointerup', onEnd);
+    btn.addEventListener('pointercancel', onEnd);
+    btn.addEventListener('pointerleave', function (e) {
+      if (recordingState === 'recording' || recordingState === 'requesting') {
+        onEnd(e);
+      }
+    });
+    btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+    composer.insertBefore(btn, sendBtn);
+  }
+
+  function toggleMicCamMode() {
+    micMode = micMode === 'mic' ? 'cam' : 'mic';
+    var btn = document.getElementById('micCam');
+    if (!btn) return;
+    btn.innerHTML = svgIcon(micMode === 'mic' ? SVG_MIC : SVG_VIDEO);
+    btn.setAttribute('aria-label', micMode === 'mic' ? 'Голосовое сообщение' : 'Видеосообщение');
+  }
+
+  function stopRecording() {
+    if (micMode === 'mic') {
+      if (voiceRecorder && voiceRecorder.state !== 'inactive') voiceRecorder.stop();
+    } else {
+      if (roundRecorder && roundRecorder.state !== 'inactive') roundRecorder.stop();
+    }
+  }
+
+  /* -------- Voice recording -------- */
+  async function startVoiceRecording() {
+    try {
+      voiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (e) {
+      notifyUser('Нет доступа к микрофону');
+      return false;
+    }
+    try {
+      var mimeType = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(function (t) {
+        return MediaRecorder.isTypeSupported(t);
+      }) || '';
+      var options = { audioBitsPerSecond: VOICE_BITRATE };
+      if (mimeType) options.mimeType = mimeType;
+      voiceRecorder = new MediaRecorder(voiceStream, options);
+      voiceChunks = [];
+      voiceRecorder.ondataavailable = function (e) {
+        if (e.data && e.data.size > 0) voiceChunks.push(e.data);
+      };
+      voiceRecorder.onstop = onVoiceStop;
+      voiceRecorder.onerror = function () {
+        hideVoiceIndicator();
+        if (voiceStream) voiceStream.getTracks().forEach(function (t) { t.stop(); });
+        voiceStream = null;
+      };
+      voiceRecorder.start();
+      voiceStart = Date.now();
+      showVoiceIndicator();
+      return true;
+    } catch (e) {
+      if (voiceStream) voiceStream.getTracks().forEach(function (t) { t.stop(); });
+      voiceStream = null;
+      notifyUser('Ошибка записи голоса');
+      return false;
+    }
+  }
+
+  function onVoiceStop() {
+    var duration = Math.round((Date.now() - voiceStart) / 1000);
+    if (voiceStream) {
+      voiceStream.getTracks().forEach(function (t) { t.stop(); });
+      voiceStream = null;
+    }
+    hideVoiceIndicator();
+
+    if (duration < 1 || !voiceChunks.length) {
+      voiceChunks = [];
+      voiceRecorder = null;
+      return;
+    }
+    var blob = new Blob(voiceChunks, { type: voiceRecorder.mimeType || 'audio/webm' });
+    voiceChunks = [];
+    voiceRecorder = null;
+    blobToDataURL(blob).then(function (dataUrl) {
+      sendMedia(VOICE_PREFIX + dataUrl);
+    });
+  }
+
+  function showVoiceIndicator() {
+    var indicator = document.getElementById('cgVoiceIndicator');
+    if (!indicator) {
+      indicator = document.createElement('div');
+      indicator.id = 'cgVoiceIndicator';
+      indicator.className = 'cg-voice-indicator';
+      indicator.innerHTML = '<span class="cg-rec-dot"></span><span id="cgVoiceTimer">0:00</span>';
+      document.body.appendChild(indicator);
+    }
+    indicator.hidden = false;
+    var timerEl = indicator.querySelector('#cgVoiceTimer');
+    clearInterval(voiceTimer);
+    voiceTimer = setInterval(function () {
+      var sec = Math.floor((Date.now() - voiceStart) / 1000);
+      if (timerEl) timerEl.textContent = formatTime(sec);
+      if (sec >= VOICE_MAX_SECONDS) {
+        stopRecording();
+        recordingState = 'idle';
+      }
+    }, 200);
+  }
+
+  function hideVoiceIndicator() {
+    var indicator = document.getElementById('cgVoiceIndicator');
+    if (indicator) indicator.hidden = true;
+    clearInterval(voiceTimer);
+    voiceTimer = null;
+  }
+
+  /* -------- Round video recording -------- */
+  async function startRoundVideoRecording() {
+    try {
+      roundStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: 240, height: 240 },
+        audio: true
+      });
+    } catch (e) {
+      notifyUser('Нет доступа к камере или микрофону');
+      return false;
+    }
+    try {
+      var mimeType = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find(function (t) {
+        return MediaRecorder.isTypeSupported(t);
+      }) || '';
+      var options = { videoBitsPerSecond: ROUND_VIDEO_BITRATE };
+      if (mimeType) options.mimeType = mimeType;
+      roundRecorder = new MediaRecorder(roundStream, options);
+      roundChunks = [];
+      roundRecorder.ondataavailable = function (e) {
+        if (e.data && e.data.size > 0) roundChunks.push(e.data);
+      };
+      roundRecorder.onstop = onRoundVideoStop;
+      roundRecorder.onerror = function () {
+        hideRoundVideoPreview();
+        if (roundStream) roundStream.getTracks().forEach(function (t) { t.stop(); });
+        roundStream = null;
+      };
+      roundRecorder.start();
+      roundStart = Date.now();
+      showRoundVideoPreview();
+      return true;
+    } catch (e) {
+      if (roundStream) roundStream.getTracks().forEach(function (t) { t.stop(); });
+      roundStream = null;
+      notifyUser('Ошибка записи видео');
+      return false;
+    }
+  }
+
+  function showRoundVideoPreview() {
+    var overlay = document.getElementById('cgRoundVideoOverlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'cgRoundVideoOverlay';
+      overlay.className = 'cg-round-video-overlay';
+      overlay.innerHTML =
+        '<div class="cg-round-video-viewfinder">' +
+          '<video autoplay playsinline muted></video>' +
+          '<svg class="cg-round-progress" viewBox="0 0 220 220">' +
+            '<circle class="cg-progress-circle" cx="110" cy="110" r="105" fill="none" ' +
+              'stroke="#49b6ff" stroke-width="4" stroke-linecap="round" ' +
+              'stroke-dasharray="659.7" stroke-dashoffset="659.7" transform="rotate(-90 110 110)"/>' +
+          '</svg>' +
+        '</div>' +
+        '<div class="cg-round-video-timer" id="cgRoundTimer">0:00</div>';
+      document.body.appendChild(overlay);
+    }
+    overlay.hidden = false;
+    var video = overlay.querySelector('video');
+    try { video.srcObject = roundStream; } catch (e) {}
+    var playPromise = video.play();
+    if (playPromise && playPromise.catch) playPromise.catch(function () {});
+
+    var timerEl = overlay.querySelector('#cgRoundTimer');
+    var circle = overlay.querySelector('.cg-progress-circle');
+    clearInterval(roundTimer);
+    roundTimer = setInterval(function () {
+      var sec = (Date.now() - roundStart) / 1000;
+      if (timerEl) timerEl.textContent = formatTime(sec);
+      if (circle) {
+        var progress = Math.min(1, sec / ROUND_VIDEO_MAX_SECONDS);
+        circle.setAttribute('stroke-dashoffset', String(659.7 * (1 - progress)));
+      }
+      if (sec >= ROUND_VIDEO_MAX_SECONDS) {
+        stopRecording();
+        recordingState = 'idle';
+      }
+    }, 100);
+  }
+
+  function hideRoundVideoPreview() {
+    var overlay = document.getElementById('cgRoundVideoOverlay');
+    if (overlay) overlay.hidden = true;
+    clearInterval(roundTimer);
+    roundTimer = null;
+  }
+
+  function onRoundVideoStop() {
+    var blob = new Blob(roundChunks, { type: roundRecorder.mimeType || 'video/webm' });
+    roundChunks = [];
+    roundRecorder = null;
+    if (roundStream) {
+      roundStream.getTracks().forEach(function (t) { t.stop(); });
+      roundStream = null;
+    }
+    hideRoundVideoPreview();
+
+    var duration = (Date.now() - roundStart) / 1000;
+    if (duration < 0.5) return; // too short
+
+    blobToDataURL(blob).then(function (dataUrl) {
+      sendMedia(ROUND_VIDEO_PREFIX + dataUrl);
+    });
+  }
+
+  /* ===================== 4. Media rendering ===================== */
+  function processBubble(bubble) {
+    if (!bubble || bubble.nodeType !== 1) return;
+
+    // Find text node with media prefix
+    var mediaNode = null;
+    var prefixType = null;
+
+    for (var i = 0; i < bubble.childNodes.length; i++) {
+      var child = bubble.childNodes[i];
+      if (child.nodeType !== 3) continue;
+      var t = child.textContent;
+      if (!t) continue;
+      if (t.indexOf(PHOTO_PREFIX) === 0) { mediaNode = child; prefixType = 'photo'; break; }
+      if (t.indexOf(VIDEO_PREFIX) === 0) { mediaNode = child; prefixType = 'video'; break; }
+      if (t.indexOf(STICKER_PREFIX) === 0) { mediaNode = child; prefixType = 'sticker'; break; }
+      if (t.indexOf(VOICE_PREFIX) === 0) { mediaNode = child; prefixType = 'voice'; break; }
+      if (t.indexOf(ROUND_VIDEO_PREFIX) === 0) { mediaNode = child; prefixType = 'round'; break; }
+    }
+
+    if (!mediaNode || !prefixType) return;
+
+    var rawText = mediaNode.textContent;
+    var rest = '';
+    if (prefixType === 'photo') rest = rawText.slice(PHOTO_PREFIX.length);
+    else if (prefixType === 'video') rest = rawText.slice(VIDEO_PREFIX.length);
+    else if (prefixType === 'sticker') rest = rawText.slice(STICKER_PREFIX.length);
+    else if (prefixType === 'voice') rest = rawText.slice(VOICE_PREFIX.length);
+    else if (prefixType === 'round') rest = rawText.slice(ROUND_VIDEO_PREFIX.length);
+
+    var dataUrl = rest;
+    var caption = '';
+    if (prefixType === 'photo' || prefixType === 'video') {
+      var delimIdx = rest.indexOf(CAPTION_DELIM);
+      if (delimIdx >= 0) {
+        dataUrl = rest.slice(0, delimIdx);
+        caption = rest.slice(delimIdx + 1);
+      }
+    }
+
+    if (!dataUrl || dataUrl.indexOf('data:') !== 0) return;
+
+    // Build media element
+    var mediaEl = createMediaElement(prefixType, dataUrl, caption);
+    if (!mediaEl) return;
+
+    // Replace the text node
+    mediaNode.parentNode.insertBefore(mediaEl, mediaNode);
+    mediaNode.remove();
+
+    // Apply bubble class tweaks
+    if (prefixType === 'sticker') {
+      bubble.classList.add('cg-sticker-bubble');
+    } else {
+      bubble.classList.add('cg-media-bubble');
+    }
+  }
+
+  function createMediaElement(type, dataUrl, caption) {
+    if (type === 'photo') {
+      var wrapper = document.createElement('div');
+      wrapper.className = 'cg-media-wrapper';
+      var img = document.createElement('img');
+      img.className = 'cg-photo';
+      img.alt = '';
+      img.src = dataUrl;
+      img.onclick = function (e) {
+        e.stopPropagation();
+        openLightbox(dataUrl);
+      };
+      wrapper.appendChild(img);
+      if (caption) {
+        var cap = document.createElement('div');
+        cap.className = 'cg-caption';
+        cap.textContent = caption;
+        wrapper.appendChild(cap);
+      }
+      return wrapper;
+    }
+
+    if (type === 'video') {
+      var wrapper2 = document.createElement('div');
+      wrapper2.className = 'cg-media-wrapper';
+      var video = document.createElement('video');
+      video.className = 'cg-video';
+      video.src = dataUrl;
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      wrapper2.appendChild(video);
+      if (caption) {
+        var cap2 = document.createElement('div');
+        cap2.className = 'cg-caption';
+        cap2.textContent = caption;
+        wrapper2.appendChild(cap2);
+      }
+      return wrapper2;
+    }
+
+    if (type === 'sticker') {
+      var img2 = document.createElement('img');
+      img2.className = 'cg-sticker-img';
+      img2.alt = '';
+      img2.src = dataUrl;
+      return img2;
+    }
+
+    if (type === 'voice') {
+      return createVoicePlayer(dataUrl);
+    }
+
+    if (type === 'round') {
+      return createRoundVideoPlayer(dataUrl);
+    }
+
+    return null;
+  }
+
+  function createVoicePlayer(dataUrl) {
+    var wrapper = document.createElement('div');
+    wrapper.className = 'cg-voice-player';
+
+    var audio = document.createElement('audio');
+    audio.src = dataUrl;
+    audio.preload = 'metadata';
+
+    var playBtn = document.createElement('button');
+    playBtn.type = 'button';
+    playBtn.className = 'cg-voice-play';
+    playBtn.innerHTML = svgIcon(SVG_PLAY);
+    playBtn.onclick = function (e) {
+      e.stopPropagation();
+      if (audio.paused) {
+        audio.play();
+        playBtn.innerHTML = svgIcon(SVG_PAUSE);
+      } else {
+        audio.pause();
+        playBtn.innerHTML = svgIcon(SVG_PLAY);
+      }
+    };
+
+    var progress = document.createElement('div');
+    progress.className = 'cg-voice-progress';
+    var fill = document.createElement('div');
+    fill.className = 'cg-voice-progress-fill';
+    progress.appendChild(fill);
+
+    var timeEl = document.createElement('span');
+    timeEl.className = 'cg-voice-time';
+    timeEl.textContent = '0:00';
+
+    wrapper.appendChild(playBtn);
+    wrapper.appendChild(progress);
+    wrapper.appendChild(timeEl);
+
+    audio.onloadedmetadata = function () {
+      if (isFinite(audio.duration)) timeEl.textContent = formatTime(audio.duration);
+    };
+    audio.ontimeupdate = function () {
+      if (audio.duration && isFinite(audio.duration)) {
+        var pct = (audio.currentTime / audio.duration) * 100;
+        fill.style.width = pct + '%';
+        timeEl.textContent = formatTime(audio.duration - audio.currentTime);
+      }
+    };
+    audio.onended = function () {
+      playBtn.innerHTML = svgIcon(SVG_PLAY);
+      fill.style.width = '0%';
+      timeEl.textContent = formatTime(audio.duration || 0);
+    };
+    audio.onpause = function () { playBtn.innerHTML = svgIcon(SVG_PLAY); };
+    audio.onplay = function () { playBtn.innerHTML = svgIcon(SVG_PAUSE); };
+
+    progress.onclick = function (e) {
+      e.stopPropagation();
+      var rect = progress.getBoundingClientRect();
+      var pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      if (audio.duration && isFinite(audio.duration)) {
+        audio.currentTime = pct * audio.duration;
+      }
+    };
+
+    return wrapper;
+  }
+
+  function createRoundVideoPlayer(dataUrl) {
+    var wrapper = document.createElement('div');
+    wrapper.className = 'cg-round-video-player';
+
+    var video = document.createElement('video');
+    video.className = 'cg-round-video';
+    video.src = dataUrl;
+    video.playsInline = true;
+    video.muted = true;
+    video.preload = 'metadata';
+    video.loop = false;
+
+    var overlayIcon = document.createElement('div');
+    overlayIcon.className = 'cg-round-video-overlay-icon';
+    overlayIcon.innerHTML = svgIcon(SVG_PLAY);
+
+    wrapper.appendChild(video);
+    wrapper.appendChild(overlayIcon);
+
+    wrapper.onclick = function (e) {
+      e.stopPropagation();
+      if (video.paused) {
+        video.muted = false;
+        var p = video.play();
+        if (p && p.catch) p.catch(function () {});
+      } else {
+        video.pause();
+      }
+    };
+    video.onplay = function () { overlayIcon.style.display = 'none'; };
+    video.onpause = function () { overlayIcon.style.display = ''; };
+    video.onended = function () {
+      overlayIcon.style.display = '';
+      video.muted = true;
+      try { video.currentTime = 0; } catch (e) {}
+    };
+
+    return wrapper;
+  }
+
+  function openLightbox(dataUrl) {
+    var overlay = document.createElement('div');
+    overlay.className = 'cg-lightbox';
+    var img = document.createElement('img');
+    img.src = dataUrl;
+    img.alt = '';
+    overlay.appendChild(img);
+    document.body.appendChild(overlay);
+
+    function close() {
+      overlay.remove();
+      document.removeEventListener('keydown', onKey);
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') close();
+    }
+    overlay.onclick = close;
+    document.addEventListener('keydown', onKey);
+  }
+
+  /* ===================== Composer button visibility ===================== */
+  function updateComposerButtons() {
+    var textInput = document.getElementById('text');
+    var sendBtn = document.getElementById('send');
+    var micBtn = document.getElementById('micCam');
+    if (!textInput || !sendBtn || !micBtn) return;
+
+    var hasText = textInput.value.trim().length > 0;
+    sendBtn.hidden = !hasText;
+    micBtn.hidden = hasText;
+  }
+
+  function setupComposerWatcher() {
+    var textInput = document.getElementById('text');
+    if (!textInput || textInput._cgWatched) return;
+    textInput._cgWatched = true;
+
+    textInput.addEventListener('input', updateComposerButtons);
+    textInput.addEventListener('keyup', updateComposerButtons);
+
+    // Also re-check periodically for programmatic changes (e.g. send clears input)
+    setInterval(updateComposerButtons, 400);
+
+    updateComposerButtons();
+  }
+
+  /* ===================== Observer ===================== */
+  function setupObserver() {
+    var thread = document.getElementById('thread');
+    if (!thread || thread._cgObserved) return;
+    thread._cgObserved = true;
+
+    var observer = new MutationObserver(function (mutations) {
+      for (var i = 0; i < mutations.length; i++) {
+        var m = mutations[i];
+        for (var j = 0; j < m.addedNodes.length; j++) {
+          var node = m.addedNodes[j];
+          if (node.nodeType !== 1) continue;
+          if (node.classList && node.classList.contains('bubble')) {
+            processBubble(node);
+          } else if (node.querySelectorAll) {
+            var bubbles = node.querySelectorAll('.bubble');
+            for (var k = 0; k < bubbles.length; k++) {
+              processBubble(bubbles[k]);
+            }
+          }
+        }
+      }
+    });
+
+    observer.observe(thread, { childList: true, subtree: true });
+
+    // Also process any already existing bubbles
+    var existing = thread.querySelectorAll('.bubble');
+    for (var i = 0; i < existing.length; i++) {
+      processBubble(existing[i]);
+    }
+  }
+
+  /* ===================== Init ===================== */
+  function init() {
+    loadCustomStickers();
+    addPaperclip();
+    setupMicCamButton();
+    setupComposerWatcher();
+    setupObserver();
+    renderCustomStickers();
+
+    // Refresh custom stickers each time the sticker panel is opened
+    var stickBtn = document.getElementById('stick');
+    if (stickBtn && !stickBtn._cgCustomHooked) {
+      stickBtn._cgCustomHooked = true;
+      stickBtn.addEventListener('click', function () {
+        setTimeout(renderCustomStickers, 0);
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
   </body>
 </html>
