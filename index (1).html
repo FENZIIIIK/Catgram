@@ -1,0 +1,3435 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#050a15" />
+    <title>CatGram</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        --bg: #080f1d;
+        --panel: #111c2f;
+        --glass: #101a2dea;
+        --input: #ffffff08;
+        --line: #ffffff15;
+        --muted: #8999b2;
+        --blue: #49b6ff;
+        --primary: #1289f7;
+        --wall: linear-gradient(145deg, #09121f, #10263c, #0b1628);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #f4f8ff;
+        background: #040913;
+        font:
+          15px/1.4 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+        overflow: hidden;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        border: 0;
+        background: none;
+        cursor: pointer;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition:
+          transform 0.35s var(--ease),
+          background 0.25s,
+          color 0.25s,
+          filter 0.3s;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button:hover {
+        background: #ffffff09;
+      }
+      button:active {
+        transform: scale(0.958);
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: progress;
+      }
+      input,
+      select {
+        border: 0;
+        background: none;
+        min-width: 0;
+        outline: none;
+      }
+      input::placeholder {
+        color: var(--muted);
+        opacity: 1;
+      }
+      input:-webkit-autofill {
+        -webkit-text-fill-color: white;
+        transition: background-color 99999s;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--blue);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      svg {
+        display: block;
+        flex: none;
+      }
+      .ic {
+        width: 21px;
+        height: 21px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .grow {
+        min-width: 0;
+        flex: 1;
+      }
+      .col {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h2 {
+        font-size: 21px;
+        letter-spacing: -0.5px;
+      }
+      small,
+      .muted {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .round {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        color: var(--muted);
+        flex: none;
+      }
+      .round:hover {
+        color: white;
+      }
+      #sky {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          ellipse at 50% 40%,
+          #091d3b,
+          #050d1e 50%,
+          #020610 95%
+        );
+      }
+      #auth {
+        position: relative;
+        display: grid;
+        place-items: center;
+        height: 100dvh;
+        overflow: auto;
+        padding: 30px 16px;
+      }
+      .card {
+        width: min(432px, 100%);
+        border: 1px solid #9abfff32;
+        border-radius: 32px;
+        background: linear-gradient(
+          150deg,
+          #15243aeb,
+          #0c1526f5 52%,
+          #0d1729f2
+        );
+        box-shadow:
+          0 32px 95px #0007,
+          inset 0 1px 0 #ffffff0b,
+          0 0 85px #006eff0d;
+        padding: 42px 36px 38px;
+        backdrop-filter: blur(30px);
+        animation: appear 0.75s var(--ease);
+        position: relative;
+      }
+      .card:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse 56% 38% at 50% 5%,
+          #118afa18,
+          transparent
+        );
+      }
+      .mark {
+        margin: auto;
+        width: 100px;
+        height: 92px;
+        filter: drop-shadow(0 8px 21px #0095ff4d);
+      }
+      h1 {
+        text-align: center;
+        font-size: 38px;
+        letter-spacing: -1.6px;
+        line-height: 1.15;
+        font-weight: 720;
+        margin: 12px 0 33px;
+      }
+      .tabs {
+        position: relative;
+        display: flex;
+        border-radius: 15px;
+        background: #050c19b8;
+        padding: 4px;
+        margin-bottom: 24px;
+        box-shadow: inset 0 0 0 1px #ffffff09;
+      }
+      .tabs:before {
+        content: "";
+        position: absolute;
+        inset: 4px auto 4px 4px;
+        width: calc(50% - 4px);
+        border-radius: 11px;
+        background: linear-gradient(125deg, #233d5e, #1b304d);
+        box-shadow:
+          inset 0 0 0 1px #79baff27,
+          0 2px 6px #0002;
+        transition: transform 0.45s var(--ease);
+      }
+      .register .tabs:before {
+        transform: translateX(100%);
+      }
+      .tabs button {
+        position: relative;
+        width: 50%;
+        height: 40px;
+        border-radius: 11px;
+        font-weight: 550;
+        color: #90a0b9;
+        font-size: 15px;
+      }
+      .tabs [aria-selected="true"] {
+        color: #63c5ff;
+      }
+      .field,
+      .control {
+        display: flex;
+        gap: 13px;
+        align-items: center;
+        border-radius: 15px;
+        height: 56px;
+        background: var(--input);
+        border: 1px solid #adccff24;
+        padding: 0 16px;
+        transition:
+          border-color 0.3s,
+          box-shadow 0.3s;
+        color: #8a9bb7;
+      }
+      .field input {
+        width: 100%;
+        height: 100%;
+        color: #f7fbff;
+        font-size: 16px;
+      }
+      .field .round {
+        margin-right: -8px;
+      }
+      .field:focus-within,
+      .control:focus {
+        border-color: var(--blue);
+        box-shadow: 0 0 0 3px #1698ff18;
+        color: var(--blue);
+      }
+      #login {
+        gap: 0;
+      }
+      .reveal {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition:
+          grid-template-rows 0.43s var(--ease),
+          opacity 0.3s;
+      }
+      .register .reveal {
+        grid-template-rows: 1fr;
+        opacity: 1;
+      }
+      .reveal > div {
+        overflow: hidden;
+      }
+      .reveal .field {
+        margin-bottom: 14px;
+      }
+      .pass {
+        margin-top: 14px;
+      }
+      .primary {
+        background: linear-gradient(
+          108deg,
+          #19adff,
+          var(--primary) 65%,
+          #2079fc
+        );
+        border-radius: 15px;
+        font-weight: 600;
+        min-height: 50px;
+        box-shadow:
+          0 8px 25px #007bff30,
+          inset 0 1px 0 #ffffff30;
+        color: white;
+      }
+      .primary:hover {
+        background: linear-gradient(108deg, #19adff, var(--primary));
+        filter: brightness(1.12);
+      }
+      #submit {
+        height: 55px;
+        font-size: 17px;
+        margin-top: 24px;
+      }
+      #submit .ic {
+        stroke-width: 2;
+      }
+      .error {
+        font-size: 14px;
+        color: #ff8994;
+        text-align: center;
+      }
+      .error:not(:empty) {
+        margin-top: 14px;
+      }
+      .security {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        left: 0;
+        right: 0;
+        top: calc(100% + 23px);
+        color: #8194af;
+        font-size: 13px;
+      }
+      .security .ic {
+        width: 16px;
+        height: 16px;
+      }
+      #app {
+        height: 100dvh;
+        display: flex;
+        background: var(--bg);
+        animation: appear 0.5s var(--ease);
+      }
+      #sidebar {
+        width: clamp(320px, 31%, 425px);
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+      }
+      header,
+      footer,
+      .glass,
+      dialog {
+        background: var(--glass);
+        backdrop-filter: blur(16px);
+      }
+      header,
+      footer {
+        padding: 12px 16px;
+        z-index: 2;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      header.row {
+        gap: 9px;
+      }
+      #query {
+        margin: 14px 16px;
+        height: 44px;
+        flex: none;
+      }
+      #contacts,
+      #thread,
+      #panel {
+        overflow: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #ffffff18 transparent;
+      }
+      .person,
+      .item {
+        display: flex;
+        justify-content: flex-start;
+        width: 100%;
+        padding: 11px 16px;
+        gap: 13px;
+        text-align: left;
+        align-items: center;
+      }
+      .person.active {
+        background: color-mix(in srgb, var(--primary) 22%, transparent);
+      }
+      .person b,
+      .person small,
+      .clip {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .person small {
+        margin-top: 4px;
+        font-size: 14px;
+      }
+      .avatar {
+        height: 48px;
+        width: 48px;
+        display: grid;
+        place-items: center;
+        flex: none;
+        border-radius: 50%;
+        background: linear-gradient(
+          145deg,
+          hsl(var(--h) 85% 65%),
+          hsl(calc(var(--h) + 38) 75% 42%)
+        );
+        font-size: 18px;
+        font-weight: 650;
+        object-fit: cover;
+        color: white;
+      }
+      .big {
+        width: 78px;
+        height: 78px;
+        font-size: 26px;
+        margin: 0 auto;
+      }
+      .empty {
+        margin: auto;
+        color: var(--muted);
+        text-align: center;
+        padding: 28px;
+      }
+      .empty .mark {
+        width: 72px;
+        margin-bottom: 8px;
+      }
+      #stage {
+        position: relative;
+        display: flex;
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        background: var(--wall) center/cover;
+      }
+      #room {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--wall) center/cover;
+        animation: slide 0.5s var(--ease);
+      }
+      #room header .avatar {
+        width: 40px;
+        height: 40px;
+        font-size: 15px;
+      }
+      #thread {
+        position: relative;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px max(16px, calc((100% - 800px) / 2));
+        gap: 6px;
+        z-index: 1;
+      }
+      #thread > :first-child {
+        margin-top: auto;
+      }
+      .bubble {
+        max-width: 80%;
+        background: var(--panel);
+        border-radius: 18px 18px 18px 5px;
+        padding: 9px 14px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        cursor: pointer;
+      }
+      .bubble.mine {
+        align-self: flex-end;
+        background: color-mix(in srgb, var(--primary) 65%, #142542);
+        border-radius: 18px 18px 5px;
+      }
+      .bubble small {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+        justify-content: flex-end;
+        font-size: 11px;
+        color: #ffffffa6;
+        margin-top: 4px;
+      }
+      .bubble small .ic {
+        width: 15px;
+        height: 15px;
+        color: #ffe0bf;
+      }
+      .fresh {
+        animation: appear 0.35s var(--ease);
+      }
+      .sticker .ic {
+        height: 62px;
+        width: 62px;
+        stroke-width: 1.4;
+        color: #8bdbff;
+        fill: #398bfd55;
+        filter: drop-shadow(0 5px 8px #0003);
+      }
+      .mine .sticker .ic {
+        color: #fff;
+      }
+      footer form {
+        max-width: 800px;
+        margin: auto;
+      }
+      footer input {
+        width: 100%;
+        height: 43px;
+        font-size: 16px;
+      }
+      .send {
+        background: var(--primary);
+        color: white;
+      }
+      .send:hover {
+        background: var(--primary);
+        filter: brightness(1.15);
+      }
+      #stickers {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        max-width: 400px;
+        margin: 10px auto 25px;
+      }
+      #pinned {
+        padding: 9px 20px;
+        color: var(--blue);
+        z-index: 2;
+        flex: none;
+        max-width: 100%;
+      }
+      .accent {
+        color: var(--blue);
+      }
+      #veil {
+        position: fixed;
+        inset: 0;
+        background: #0007;
+        z-index: 5;
+        animation: fade 0.3s;
+      }
+      aside {
+        width: min(345px, 90vw);
+        height: 100%;
+        padding: 30px 16px;
+        overflow: auto;
+        animation: drawer 0.45s var(--ease);
+      }
+      .item {
+        border-radius: 12px;
+        padding: 14px;
+        font-size: 16px;
+      }
+      .item .ic {
+        color: var(--blue);
+      }
+      .switch {
+        width: 42px;
+        height: 24px;
+        background: #ffffff22;
+        border-radius: 20px;
+        margin-left: auto;
+        padding: 3px;
+        transition: background 0.25s;
+      }
+      .switch:before {
+        content: "";
+        display: block;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: white;
+        transition: transform 0.3s var(--ease);
+      }
+      .switch.on {
+        background: var(--primary);
+      }
+      .on:before {
+        transform: translateX(18px);
+      }
+      hr {
+        border: none;
+        border-top: 1px solid var(--line);
+        margin: 18px 0;
+      }
+      dialog {
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        width: min(410px, 94vw);
+        padding: 22px;
+        color: white;
+        box-shadow: 0 24px 70px #0006;
+        max-height: 90dvh;
+      }
+      dialog[open] {
+        animation: appear 0.35s var(--ease);
+      }
+      dialog::backdrop {
+        background: #01060d90;
+        backdrop-filter: blur(4px);
+      }
+      #panel {
+        margin-top: 16px;
+      }
+      #panel .person {
+        padding: 8px 0;
+      }
+      .control {
+        height: 48px;
+        color: white;
+        width: 100%;
+        font-size: 16px;
+      }
+      option {
+        background: var(--bg);
+      }
+      .danger {
+        color: #ff818a;
+      }
+      .swatch {
+        height: 64px;
+        flex: 1;
+        border-radius: 12px;
+        border: 1px solid #ffffff21;
+      }
+      #toast {
+        position: fixed;
+        bottom: 35px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 11px 18px;
+        z-index: 9;
+        border-radius: 14px;
+        background: #273953;
+        box-shadow: 0 4px 20px #0004;
+      }
+      #snow {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      #snow i {
+        position: absolute;
+        top: -6px;
+        border-radius: 50%;
+        background: #ffffff99;
+        animation: fall linear infinite;
+      }
+      #back {
+        display: none;
+      }
+      @keyframes fall {
+        to {
+          transform: translate(60px, 105dvh);
+        }
+      }
+      @keyframes fade {
+        from {
+          opacity: 0;
+        }
+      }
+      @keyframes appear {
+        from {
+          opacity: 0;
+          transform: translateY(13px) scale(0.975);
+        }
+      }
+      @keyframes slide {
+        from {
+          transform: translateX(100%);
+          box-shadow: -50vw 0 0 50vw #0005;
+        }
+      }
+      @keyframes drawer {
+        from {
+          transform: translateX(-100%);
+        }
+      }
+      @media (max-width: 720px) {
+        #sidebar {
+          width: 100%;
+          border: none;
+        }
+        #stage {
+          position: absolute;
+          inset: 0;
+          visibility: hidden;
+          background: none;
+        }
+        #room {
+          visibility: visible;
+        }
+        #back {
+          display: flex;
+        }
+        header,
+        footer {
+          padding: 10px;
+        }
+        footer {
+          padding-bottom: max(10px, env(safe-area-inset-bottom));
+        }
+        .card {
+          padding: 36px 24px 30px;
+          border-radius: 28px;
+        }
+        #auth {
+          padding: 38px 18px 70px;
+        }
+        .mark {
+          width: 90px;
+          height: 82px;
+        }
+        h1 {
+          font-size: 34px;
+          margin-bottom: 28px;
+        }
+      }
+      @media (max-height: 680px) {
+        .card {
+          padding-block: 24px;
+        }
+        .mark {
+          height: 64px;
+        }
+        h1 {
+          font-size: 32px;
+          margin: 6px 0 20px;
+        }
+        .security {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg
+      width="0"
+      height="0"
+      style="position: absolute"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <linearGradient id="ice" x2=".8" y2="1">
+          <stop stop-color="#88f5ff" />
+          <stop offset=".5" stop-color="#27caff" />
+          <stop offset="1" stop-color="#0874ff" />
+        </linearGradient>
+        <linearGradient id="sea" x1="1" x2=".3" y2="1">
+          <stop stop-color="#67ecff" />
+          <stop offset=".48" stop-color="#14a6ff" />
+          <stop offset="1" stop-color="#1352ef" />
+        </linearGradient>
+        <symbol id="logo" viewBox="0 0 110 100">
+          <path
+            fill="url(#ice)"
+            d="M6 8Q5 3 10 5L39 22L55 19L71 22L100 5Q106 2 104 9L95 68Q94 72 90 74L58 94Q55 96 52 94L19 74Q15 72 15 68Z"
+          />
+          <path
+            fill="url(#sea)"
+            d="M103 6L95 68Q94 72 90 74L58 94Q55 96 52 94L55 63Z"
+          />
+          <path fill="#0276f6" d="M6 6L39 22L19 44Z" opacity=".66" />
+          <path fill="#0878e7" d="M103 6L71 22L83 31Z" />
+          <path fill="#055adb" d="M15 69L55 63L52 94L19 74Q16 72 15 69" />
+          <path fill="#5edfff" d="M15 69L103 6L55 63Z" />
+          <path fill="#d0fcff" d="M15 69L103 6L44 58Z" />
+          <path fill="#053267" d="M55 63L52 94L64 73Z" />
+          <path fill="#78eaff" d="M55 63L103 6L64 73Z" />
+          <path
+            fill="#032758"
+            d="M25 42L43 49Q30 57 25 42M85 42L68 49Q81 57 85 42"
+          />
+        </symbol>
+        <!-- ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ -->
+        <symbol id="i-user" viewBox="0 0 24 24">
+          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </symbol>
+        <symbol id="i-at-sign" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />
+        </symbol>
+        <symbol id="i-lock-keyhole" viewBox="0 0 24 24">
+          <circle cx="12" cy="16" r="1" />
+          <rect x="3" y="10" width="18" height="12" rx="2" />
+          <path d="M7 10V7a5 5 0 0 1 10 0v3" />
+        </symbol>
+        <symbol id="i-eye" viewBox="0 0 24 24">
+          <path
+            d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"
+          />
+          <circle cx="12" cy="12" r="3" />
+        </symbol>
+        <symbol id="i-eye-off" viewBox="0 0 24 24">
+          <path
+            d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"
+          />
+          <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+          <path
+            d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"
+          />
+          <path d="m2 2 20 20" />
+        </symbol>
+        <symbol id="i-arrow-right" viewBox="0 0 24 24">
+          <path d="M5 12h14" />
+          <path d="m12 5 7 7-7 7" />
+        </symbol>
+        <symbol id="i-shield-check" viewBox="0 0 24 24">
+          <path
+            d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+          />
+          <path d="m9 12 2 2 4-4" />
+        </symbol>
+        <symbol id="i-search" viewBox="0 0 24 24">
+          <path d="m21 21-4.34-4.34" />
+          <circle cx="11" cy="11" r="8" />
+        </symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24">
+          <path d="M4 5h16" />
+          <path d="M4 12h16" />
+          <path d="M4 19h16" />
+        </symbol>
+        <symbol id="i-square-pen" viewBox="0 0 24 24">
+          <path
+            d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"
+          />
+          <path
+            d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"
+          />
+        </symbol>
+        <symbol id="i-chevron-left" viewBox="0 0 24 24">
+          <path d="m15 18-6-6 6-6" />
+        </symbol>
+        <symbol id="i-x" viewBox="0 0 24 24">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </symbol>
+        <symbol id="i-sticker" viewBox="0 0 24 24">
+          <path
+            d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"
+          />
+          <path d="M15 3v5a1 1 0 0 0 1 1h5" />
+          <path d="M8 13h.01" />
+          <path d="M16 13h.01" />
+          <path d="M10 16s.8 1 2 1c1.3 0 2-1 2-1" />
+        </symbol>
+        <symbol id="i-send-horizontal" viewBox="0 0 24 24">
+          <path d="M22 12H6" />
+          <path
+            d="M3.1 5.43a1 1 0 0 1 1.28-1.35l17 7a1 1 0 0 1 0 1.84l-17 7a1 1 0 0 1-1.28-1.35l2.5-5.28a3 3 0 0 0 0-2.58z"
+          />
+        </symbol>
+        <symbol id="i-users" viewBox="0 0 24 24">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <path d="M16 3.128a4 4 0 0 1 0 7.744" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <circle cx="9" cy="7" r="4" />
+        </symbol>
+        <symbol id="i-pin" viewBox="0 0 24 24">
+          <path d="M12 17v5" />
+          <path
+            d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"
+          />
+        </symbol>
+        <symbol id="i-heart" viewBox="0 0 24 24">
+          <path
+            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"
+          />
+        </symbol>
+        <symbol id="i-thumbs-up" viewBox="0 0 24 24">
+          <path
+            d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88"
+          />
+          <path d="M7 10v12" />
+        </symbol>
+        <symbol id="i-flame" viewBox="0 0 24 24">
+          <path
+            d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"
+          />
+        </symbol>
+        <symbol id="i-star" viewBox="0 0 24 24">
+          <path
+            d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"
+          />
+        </symbol>
+        <symbol id="i-pencil" viewBox="0 0 24 24">
+          <path
+            d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"
+          />
+          <path d="m15 5 4 4" />
+        </symbol>
+        <symbol id="i-trash-2" viewBox="0 0 24 24">
+          <path d="M10 11v6" />
+          <path d="M14 11v6" />
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+          <path d="M3 6h18" />
+          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+        </symbol>
+        <symbol id="i-user-plus" viewBox="0 0 24 24">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <line x1="19" x2="19" y1="8" y2="14" />
+          <line x1="22" x2="16" y1="11" y2="11" />
+        </symbol>
+        <symbol id="i-cat" viewBox="0 0 24 24">
+          <path
+            d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7s4.72.23 6.5 2.23A9 9 0 0 1 12 5"
+          />
+          <path d="M8 14v.5" />
+          <path d="M16 14v.5" />
+          <path d="M11.25 16.25h1.5L12 17z" />
+        </symbol>
+        <symbol id="i-rocket" viewBox="0 0 24 24">
+          <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+          <path
+            d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"
+          />
+          <path
+            d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"
+          />
+          <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05" />
+        </symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24">
+          <path
+            d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"
+          />
+        </symbol>
+        <symbol id="i-coffee" viewBox="0 0 24 24">
+          <path d="M10 2v2" />
+          <path d="M14 2v2" />
+          <path
+            d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"
+          />
+          <path d="M6 2v2" />
+        </symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2" />
+          <path d="M12 20v2" />
+          <path d="m4.93 4.93 1.41 1.41" />
+          <path d="m17.66 17.66 1.41 1.41" />
+          <path d="M2 12h2" />
+          <path d="M20 12h2" />
+          <path d="m6.34 17.66-1.41 1.41" />
+          <path d="m19.07 4.93-1.41 1.41" />
+        </symbol>
+        <symbol id="i-ghost" viewBox="0 0 24 24">
+          <path d="M15 10v1" />
+          <path
+            d="M7.528 20.472a1.6 1.6 0 0 1 2.277 0l1.057 1.056a1.6 1.6 0 0 0 2.276 0l1.057-1.056a1.6 1.6 0 0 1 2.277 0l1.114 1.114a1.4 1.4 0 0 0 2.414-1V10a8 8 0 0 0-16 0v10.586a1.4 1.4 0 0 0 2.414 1z"
+          />
+          <path d="M9 10v1" />
+        </symbol>
+        <symbol id="i-settings" viewBox="0 0 24 24">
+          <path
+            d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"
+          />
+          <circle cx="12" cy="12" r="3" />
+        </symbol>
+        <symbol id="i-palette" viewBox="0 0 24 24">
+          <path
+            d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"
+          />
+          <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+          <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+          <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+          <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+        </symbol>
+        <symbol id="i-log-out" viewBox="0 0 24 24">
+          <path d="m16 17 5-5-5-5" />
+          <path d="M21 12H9" />
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+        </symbol>
+        <symbol id="i-camera" viewBox="0 0 24 24">
+          <path
+            d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"
+          />
+          <circle cx="12" cy="13" r="3" />
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24">
+          <path d="M20 6 9 17l-5-5" />
+        </symbol>
+        <symbol id="i-image" viewBox="0 0 24 24">
+          <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+          <circle cx="9" cy="9" r="2" />
+          <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+        </symbol>
+        <symbol id="i-snowflake" viewBox="0 0 24 24">
+          <path d="m10 20-1.25-2.5L6 18" />
+          <path d="M10 4 8.75 6.5 6 6" />
+          <path d="m14 20 1.25-2.5L18 18" />
+          <path d="m14 4 1.25 2.5L18 6" />
+          <path d="m17 21-3-6h-4" />
+          <path d="m17 3-3 6 1.5 3" />
+          <path d="M2 12h6.5L10 9" />
+          <path d="m20 10-1.5 2 1.5 2" />
+          <path d="M22 12h-6.5L14 15" />
+          <path d="m4 10 1.5 2L4 14" />
+          <path d="m7 21 3-6-1.5-3" />
+          <path d="m7 3 3 6h4" />
+        </symbol>
+        <symbol id="i-rotate-ccw" viewBox="0 0 24 24">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </symbol>
+      </defs>
+    </svg>
+    <canvas id="sky"></canvas>
+    <main id="auth">
+      <section class="card" id="card">
+        <svg class="mark" aria-label="CatGram"><use href="#logo" /></svg>
+        <h1>CatGram</h1>
+        <div class="tabs" role="tablist">
+          <button role="tab" id="enter" aria-selected="true">Вход</button
+          ><button role="tab" id="join" aria-selected="false">
+            Регистрация
+          </button>
+        </div>
+        <form class="col" id="login">
+          <div class="reveal">
+            <div>
+              <label class="field"
+                ><svg class="ic"><use href="#i-user" /></svg
+                ><input
+                  autocomplete="name"
+                  placeholder="Имя"
+                  maxlength="50"
+                  id="realname"
+                  disabled
+              /></label>
+            </div>
+          </div>
+          <label class="field"
+            ><svg class="ic"><use href="#i-at-sign" /></svg
+            ><input
+              id="username"
+              placeholder="@username"
+              aria-label="@username"
+              autocomplete="username"
+              spellcheck="false"
+              autocapitalize="none"
+              maxlength="33"
+              required
+          /></label>
+          <label class="field pass"
+            ><svg class="ic"><use href="#i-lock-keyhole" /></svg
+            ><input
+              id="password"
+              type="password"
+              placeholder="Пароль"
+              autocomplete="current-password"
+              required
+              maxlength="256" /><button
+              class="round"
+              type="button"
+              id="eye"
+              aria-label="Показать пароль"
+            >
+              <svg class="ic"><use href="#i-eye" /></svg></button
+          ></label>
+          <div id="error" class="error" role="alert"></div>
+          <button class="primary" id="submit">
+            <span>Войти</span
+            ><svg class="ic"><use href="#i-arrow-right" /></svg>
+          </button>
+        </form>
+        <div class="security" id="security">
+          <svg class="ic"><use href="#i-shield-check" /></svg>Защищённое
+          соединение
+        </div>
+      </section>
+    </main>
+    <main id="app" hidden>
+      <section id="sidebar">
+        <header class="row">
+          <button class="round" id="menu" aria-label="Меню"></button>
+          <h2 class="grow">CatGram</h2>
+          <button
+            id="newchat"
+            class="round accent"
+            aria-label="Новый чат"
+          ></button>
+        </header>
+        <label class="field" id="query"
+          ><svg class="ic"><use href="#i-search" /></svg
+          ><input placeholder="Поиск по имени или @username" id="search"
+        /></label>
+        <div id="contacts"></div>
+      </section>
+      <section id="stage">
+        <div class="empty">
+          <svg class="mark"><use href="#logo" /></svg>Выберите чат для общения
+        </div>
+        <article id="room" hidden>
+          <div id="snow"></div>
+          <header class="row">
+            <button class="round" id="back" aria-label="Назад"></button
+            ><button
+              id="details"
+              class="row grow"
+              style="text-align: left; justify-content: start"
+            ></button
+            ><button
+              class="round"
+              id="closechat"
+              aria-label="Закрыть чат"
+            ></button>
+          </header>
+          <button hidden class="glass" id="pinned"></button>
+          <div id="thread"></div>
+          <footer>
+            <div id="stickers" hidden></div>
+            <form class="row" id="composer">
+              <button
+                class="round"
+                type="button"
+                id="stick"
+                aria-label="Стикеры"
+              ></button
+              ><input
+                id="text"
+                placeholder="Сообщение"
+                autocomplete="off"
+                maxlength="4000"
+              /><button
+                class="round send"
+                id="send"
+                aria-label="Отправить"
+              ></button>
+            </form>
+          </footer>
+        </article>
+      </section>
+    </main>
+    <div id="veil" hidden><aside class="glass" id="drawer"></aside></div>
+    <dialog id="dialog">
+      <div class="row">
+        <h2 class="grow" id="title"></h2>
+        <button class="round" id="dismiss" aria-label="Закрыть"></button>
+      </div>
+      <div id="panel"></div>
+      <div class="error" id="notice"></div>
+    </dialog>
+    <div id="toast" hidden></div>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id),
+        esc = (x) =>
+          String(x ?? "").replace(
+            /[&<>"']/g,
+            (c) => "&#" + c.charCodeAt(0) + ";",
+          ),
+        icon = (n) => `<svg class="ic"><use href="#i-${n}"/></svg>`;
+      function sky() {
+        const canvas = $("sky"),
+          w = innerWidth,
+          h = innerHeight,
+          d = Math.min(devicePixelRatio, 2),
+          g = canvas.getContext("2d");
+        canvas.width = w * d;
+        canvas.height = h * d;
+        g.scale(d, d);
+        g.lineCap = "round";
+        let seed = 77;
+        const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        function star(x, y, r, a) {
+          g.fillStyle = `rgba(157,210,255,${a})`;
+          g.beginPath();
+          g.arc(x, y, r, 0, Math.PI * 2);
+          g.fill();
+          if (r > 1.38) {
+            const glow = g.createRadialGradient(x, y, 0, x, y, r * 4.8);
+            glow.addColorStop(0, "#369cff50");
+            glow.addColorStop(1, "#1674ff00");
+            g.fillStyle = glow;
+            g.fillRect(x - r * 4.8, y - r * 4.8, r * 9.6, r * 9.6);
+          }
+        }
+        for (let k = 0; k < (w * h) / 1350; k++)
+          star(
+            rnd() * w,
+            rnd() * h,
+            0.25 + rnd() ** 3 * 1.35,
+            0.15 + rnd() * 0.68,
+          );
+        g.globalCompositeOperation = "lighter";
+        for (const mirror of [false, true]) {
+          g.save();
+          if (mirror) {
+            g.translate(w, 0);
+            g.scale(-1, 1);
+          }
+          const p = (x, t) =>
+            h *
+            ((mirror ? 0.39 : 0.57) +
+              0.15 * Math.sin(x * 6.1 - 1.04) +
+              0.22 * x +
+              t * (0.085 + 0.08 * Math.cos(x * 10 + 0.9)) +
+              0.015 * Math.sin(t * 4 + x * 11));
+          const path = (t) => {
+            g.beginPath();
+            for (let j = 0; j <= 150; j++)
+              g.lineTo((w * j) / 150, p(j / 150, t));
+          };
+          const line = (color, width, t) => {
+            const grad = g.createLinearGradient(0, 0, w * 0.8, 0);
+            grad.addColorStop(0, color);
+            grad.addColorStop(0.39, color);
+            grad.addColorStop(1, "transparent");
+            g.strokeStyle = grad;
+            g.lineWidth = width;
+            path(t);
+            g.stroke();
+          };
+          for (let j = 0; j < 30; j++)
+            line("rgba(0,73,255,.019)", 1 + j * j * 0.34, 0);
+          for (let j = 0; j < 125; j++) {
+            const t = (j - 54) / 61;
+            line(
+              `rgba(8,${100 + 50 * Math.cos(t * 5)},255,${0.032 + 0.1 * Math.exp(-t * t * 14)})`,
+              0.55 + rnd() * 0.55,
+              t,
+            );
+          }
+          for (let j = 0; j < 20; j++)
+            line("rgba(23,150,255,.15)", 0.6, rnd() * 1.7 - 0.9);
+          line("#1ebaff99", 1.1, 0);
+          line("#317dff77", 0.8, -0.52);
+          for (let j = 0; j < w * 0.72; j++) {
+            let x = rnd() * 0.52;
+            star(
+              x * w,
+              p(x, (rnd() - 0.5) * 1.5) + (rnd() - 0.5) * 100,
+              rnd() ** 3 * 1.25,
+              0.12 + rnd() * 0.6,
+            );
+          }
+          g.restore();
+        }
+      }
+      sky();
+      let resize;
+      onresize = () => {
+        clearTimeout(resize);
+        resize = setTimeout(sky, 120);
+      };
+      $("security").hidden = location.protocol !== "https:";
+      const socket = window.io?.(
+        window.location.origin,
+        document.querySelector('script[src="/api/live"]')
+          ? { transports: ["polling"], upgrade: false }
+          : {},
+      );
+      let reg = false,
+        me,
+        room,
+        chats = [],
+        timer,
+        typingTimer,
+        typing = "",
+        lastTyped = 0,
+        request = 0,
+        revision = 0,
+        settings = {},
+        toastTimer;
+      const botNames = {
+        __proto__: null,
+        cathelperbot: "CatHelperBot",
+        catgamebot: "CatGameBot",
+        botfather: "BotFather",
+      };
+      function note(text) {
+        if ($("dialog").open) {
+          $("notice").textContent = text;
+          return;
+        }
+        if (!me) {
+          $("error").textContent = text;
+          return;
+        }
+        $("toast").textContent = text;
+        $("toast").hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => ($("toast").hidden = true), 3200);
+      }
+      async function api(event, p = {}) {
+        let r;
+        try {
+          r = await socket.timeout(12000).emitWithAck(event, p);
+        } catch {
+          note("Нет соединения с сервером. Повторите попытку.");
+          return;
+        }
+        if (!r.ok) {
+          if (r.error === "Сессия завершена") reset();
+          note(r.error);
+          return;
+        }
+        return r;
+      }
+      function mode(v) {
+        reg = v;
+        $("card").classList.toggle("register", v);
+        $("enter").setAttribute("aria-selected", !v);
+        $("join").setAttribute("aria-selected", v);
+        $("realname").disabled = !v;
+        $("realname").required = v;
+        $("password").placeholder = v ? "Придумайте пароль" : "Пароль";
+        $("password").autocomplete = v ? "new-password" : "current-password";
+        $("submit").firstElementChild.textContent = v
+          ? "Зарегистрироваться"
+          : "Войти";
+        $("error").textContent = "";
+      }
+      $("enter").onclick = () => mode(false);
+      $("join").onclick = () => mode(true);
+      $("eye").onclick = () => {
+        const show = $("password").type === "password";
+        $("password").type = show ? "text" : "password";
+        $("eye").innerHTML = icon(show ? "eye-off" : "eye");
+        $("eye").ariaLabel = show ? "Скрыть пароль" : "Показать пароль";
+      };
+      $("login").onsubmit = async (e) => {
+        e.preventDefault();
+        $("error").textContent = "";
+        $("submit").disabled = true;
+        const result = await api(reg ? "auth:register" : "auth:login", {
+          username: $("username").value,
+          password: $("password").value,
+          name: $("realname").value,
+        });
+        $("submit").disabled = false;
+        if (result) start(result);
+      };
+      function reset() {
+        localStorage.removeItem("cgSession");
+        location.reload();
+      }
+      function start(r) {
+        localStorage.setItem("cgSession", r.token);
+        me = r.me;
+        $("login").reset();
+        $("auth").hidden = $("sky").hidden = true;
+        $("app").hidden = false;
+        try {
+          settings = JSON.parse(localStorage.getItem("theme:" + me.id)) || {};
+        } catch {}
+        apply();
+        list();
+      }
+      socket?.on("connect", async () => {
+        const token = localStorage.getItem("cgSession");
+        if (token) {
+          const r = await api("auth:resume", { token });
+          if (r) {
+            if (room) closeRoom();
+            start(r);
+          }
+        }
+      });
+      socket?.on("update", (id) => {
+        list();
+        if (room?.id === id) openRoom(id);
+      });
+      socket?.on("typing", (data) => {
+        if (data.chat !== room?.id || data.uid === me.id) return;
+        typing =
+          (room.type === "group" ? person(data.uid).name + " " : "") +
+          "печатает...";
+        header();
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(() => {
+          typing = "";
+          if (room) header();
+        }, 2200);
+      });
+      for (const [id, i] of Object.entries({
+        menu: "menu",
+        newchat: "square-pen",
+        back: "chevron-left",
+        closechat: "x",
+        dismiss: "x",
+        stick: "sticker",
+        send: "send-horizontal",
+      }))
+        $(id).innerHTML = icon(i);
+      const time = (n) =>
+        new Date(+n).toLocaleTimeString("ru", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      function avatar(u, big = false) {
+        const cls = "avatar" + (big ? " big" : ""),
+          name = u.name || u.id;
+        let hue = 190;
+        for (const c of name) hue = (hue * 37 + c.charCodeAt(0)) % 360;
+        return u.avatar
+          ? `<img alt="" class="${cls}" src="${esc(u.avatar)}">`
+          : `<span class="${cls}" style="--h:${hue}">${esc(
+              name
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((x) => Array.from(x)[0])
+                .join("")
+                .toUpperCase(),
+            )}</span>`;
+      }
+      function button(html, fn, cls = "item") {
+        const b = document.createElement("button");
+        b.className = cls;
+        b.innerHTML = html;
+        b.type = "button";
+        b.onclick = fn;
+        return b;
+      }
+      function contact(u, sub, extra = "") {
+        return (
+          avatar(u) +
+          `<span class="grow"><b>${esc(u.name)}</b><small>${esc(sub)}</small></span>` +
+          extra
+        );
+      }
+      async function list() {
+        if (!me) return;
+        const rev = ++revision,
+          q = $("search").value.trim(),
+          r = await api(q ? "search" : "list", { q });
+        if (!r || rev !== revision) return;
+        const root = $("contacts");
+        root.replaceChildren();
+        if (q) {
+          for (const u of r.users)
+            root.append(
+              button(
+                contact(u, "@" + (botNames[u.id] || u.id)),
+                () => create({ type: "direct", members: [u.id] }),
+                "person",
+              ),
+            );
+          if (!r.users.length)
+            root.innerHTML = '<div class="empty">Никого не найдено</div>';
+          return;
+        }
+        chats = r.chats;
+        for (const c of chats) {
+          const sub =
+            c.last || (c.type === "group" ? "Группа" : "Начать общение");
+          const b = button(
+            contact(
+              c.peer || c,
+              sub,
+              c.type === "secret"
+                ? icon("lock-keyhole")
+                : c.stamp
+                  ? `<small>${time(c.stamp)}</small>`
+                  : "",
+            ),
+            () => openRoom(c.id),
+            "person" + (room?.id === c.id ? " active" : ""),
+          );
+          b.dataset.chat = c.id;
+          root.append(b);
+        }
+      }
+      $("search").oninput = () => {
+        clearTimeout(timer);
+        timer = setTimeout(list, 190);
+      };
+      function modal(title, body = "") {
+        $("notice").textContent = "";
+        $("title").textContent = title;
+        $("panel").innerHTML = body;
+        $("panel").scrollTop = 0;
+        $("veil").hidden = true;
+        if (!$("dialog").open) $("dialog").showModal();
+        return $("panel");
+      }
+      const dismiss = () => $("dialog").close();
+      $("dismiss").onclick = dismiss;
+      $("dialog").onclick = (e) => {
+        if (
+          e.target === $("dialog") &&
+          e.clientX < $("dialog").getBoundingClientRect().left
+        )
+          dismiss();
+      };
+      function form(title, fields, label, fn) {
+        modal(
+          title,
+          `<form class="col" id="fields">${fields}<button class="primary">${label}</button></form>`,
+        );
+        $("fields").onsubmit = async (e) => {
+          e.preventDefault();
+          const b = e.target.querySelector(".primary");
+          b.disabled = true;
+          try {
+            await fn(Object.fromEntries(new FormData(e.target)));
+          } finally {
+            b.disabled = false;
+          }
+        };
+        document.querySelector("#fields input:not([type=file])")?.focus();
+      }
+      const field = (key, hint, type = "text", value = "", required = true) =>
+        `<input class="control" type="${type}" name="${key}" placeholder="${hint}" aria-label="${hint}" value="${esc(value)}" ${required ? "required" : ""} maxlength="${key === "text" ? 4000 : key === "name" ? 50 : 256}">`;
+      function item(label, i, fn, on) {
+        $("panel").append(
+          button(icon(i) + label + (on == null ? "" : toggle(on)), fn),
+        );
+      }
+      async function create(p) {
+        const r = await api("create", p);
+        if (r) {
+          dismiss();
+          $("search").value = "";
+          list();
+          openRoom(r.id);
+        }
+      }
+      function createGroup() {
+        form(
+          "Новая группа",
+          field("name", "Название группы") +
+            field("members", "@username, @username") +
+            "<small>Перечислите участников через запятую</small>",
+          "Создать",
+          (v) =>
+            create({
+              ...v,
+              type: "group",
+              members: v.members.split(/[,\s]+/).filter(Boolean),
+            }),
+        );
+      }
+      function secret() {
+        form(
+          "Секретный чат",
+          field("username", "@username") +
+            field("password", "Пароль чата", "password") +
+            '<label class="col">Удалять сообщения через<select class="control" name="ttl"><option value="10">10 секунд</option><option value="30">30 секунд</option><option selected value="60">1 минуту</option><option value="300">5 минут</option><option value="3600">1 час</option><option value="86400">24 часа</option></select></label><small>Сообщите пароль собеседнику отдельно. Таймер запускается при отправке. Чат защищён паролем, без сквозного шифрования.</small>',
+          "Создать",
+          (v) =>
+            create({
+              ...v,
+              type: "secret",
+              ttl: +v.ttl,
+              members: [v.username],
+            }),
+        );
+      }
+      $("newchat").onclick = () => {
+        modal("Новый чат");
+        item("Найти собеседника", "search", () => {
+          dismiss();
+          $("search").focus();
+        });
+        item("Новая группа", "users", createGroup);
+        item("Секретный чат", "lock-keyhole", secret);
+      };
+      const person = (id) =>
+        room.people.find((x) => x.id === id) || { id, name: id };
+      const admin = () => room.owner === me.id || room.admins?.includes(me.id);
+      const peer = () =>
+        room.type === "group" ? room : room.people.find((u) => u.id !== me.id);
+      function header() {
+        const p = peer();
+        $("details").innerHTML =
+          avatar(p) +
+          `<span class="grow"><b class="clip">${esc(p.name)}</b><small class="clip">${esc(typing || (room.type === "secret" ? `Секретный чат · ${room.ttl} с` : room.type === "group" ? `Участники: ${room.people.length}` : p.bot ? "бот" : room.online ? "в сети" : "@" + p.id))}</small></span>`;
+      }
+      function closeRoom() {
+        request++;
+        if (room?.type === "secret") api("lock", { chat: room.id });
+        room = null;
+        $("room").hidden = true;
+        $("thread").replaceChildren();
+        $("stickers").hidden = true;
+        typing = "";
+        list();
+      }
+      $("back").onclick = $("closechat").onclick = closeRoom;
+      async function openRoom(id, password) {
+        const n = ++request,
+          r = await api("open", { chat: id, password });
+        if (n !== request || !r) return;
+        if (r.locked) {
+          form(
+            "Секретный чат",
+            field("password", "Пароль чата", "password"),
+            "Открыть",
+            (v) => openRoom(id, v.password),
+          );
+          return;
+        }
+        const changed = room?.id !== id;
+        if (changed) {
+          if (room?.type === "secret") api("lock", { chat: room.id });
+          dismiss();
+          $("room").hidden = false;
+          $("room").style.animation = "none";
+          void $("room").offsetHeight;
+          $("room").style.animation = "";
+          $("text").value = "";
+          $("stickers").hidden = true;
+          typing = "";
+          document
+            .querySelectorAll("[data-chat]")
+            .forEach((b) =>
+              b.classList.toggle("active", b.dataset.chat === id),
+            );
+        }
+        room = r.room;
+        header();
+        render(changed);
+      }
+      function render(changed) {
+        const feed = $("thread"),
+          bottom =
+            changed ||
+            feed.scrollHeight - feed.scrollTop - feed.clientHeight < 90,
+          old = new Set([...feed.children].map((x) => x.id));
+        const frag = document.createDocumentFragment();
+        $("pinned").hidden = true;
+        for (const m of room.messages) {
+          if (m.expires && m.expires <= Date.now()) continue;
+          const mine = m.author === me.id,
+            b = document.createElement("div");
+          b.id = m.id;
+          b.className =
+            "bubble" +
+            (mine ? " mine" : "") +
+            (!changed && !old.has(m.id) ? " fresh" : "");
+          const counts = {};
+          for (const i of Object.values(m.body.reactions))
+            counts[i] = (counts[i] || 0) + 1;
+          b.innerHTML =
+            (!mine && room.type === "group"
+              ? `<b class="accent">${esc(person(m.author).name)}</b><br>`
+              : "") +
+            (m.body.sticker
+              ? `<div class="sticker">${icon(m.body.sticker)}</div>`
+              : esc(m.body.text)) +
+            `<small>${Object.entries(counts)
+              .map(([i, k]) => icon(i) + k)
+              .join(
+                " ",
+              )} ${m.body.edited ? "изм. " : ""}${m.expires ? '<span data-end="' + m.expires + '"></span>' : ""}${time(m.stamp)}</small>`;
+          b.onclick = () => actions(m);
+          b.oncontextmenu = (e) => {
+            e.preventDefault();
+            actions(m);
+          };
+          frag.append(b);
+          if (m.id === room.pin) {
+            $("pinned").hidden = false;
+            $("pinned").innerHTML =
+              icon("pin") +
+              `<span class="clip">${esc(m.body.text || "Стикер")}</span>`;
+            $("pinned").onclick = () =>
+              b.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }
+        feed.replaceChildren(frag);
+        if (!feed.children.length)
+          feed.innerHTML =
+            '<div class="glass" style="margin:auto;border-radius:16px;padding:12px 18px">Начните общение</div>';
+        if (bottom) feed.scrollTop = feed.scrollHeight;
+      }
+      setInterval(() => {
+        if (!room?.ttl) return;
+        document.querySelectorAll("[data-end]").forEach((s) => {
+          const t = Math.ceil((+s.dataset.end - Date.now()) / 1000);
+          if (t <= 0) {
+            room.messages = room.messages.filter(
+              (m) => !m.expires || m.expires > Date.now(),
+            );
+            render(false);
+          } else s.textContent = t + " с · ";
+        });
+      }, 500);
+      async function act(event, props) {
+        const result = await api(event, { chat: room.id, ...props });
+        if (result) dismiss();
+      }
+      function actions(m) {
+        const id = m.id;
+        modal(
+          "Сообщение",
+          '<div class="row" id="reactions" style="justify-content:space-evenly;margin-bottom:12px"></div>',
+        );
+        for (const i of ["heart", "thumbs-up", "flame", "star"])
+          $("reactions").append(
+            button(
+              icon(i),
+              () => act("react", { id, icon: i }),
+              "round" + (m.body.reactions[me.id] === i ? " accent" : ""),
+            ),
+          );
+        if (room.type !== "group" || admin())
+          item(room.pin === id ? "Открепить" : "Закрепить", "pin", () =>
+            act("pin", { id }),
+          );
+        if (me.id === m.author && !m.body.sticker)
+          item("Редактировать", "pencil", () =>
+            form(
+              "Редактировать",
+              field("text", "Сообщение", "text", m.body.text),
+              "Сохранить",
+              (v) => act("edit", { id, ...v }),
+            ),
+          );
+        if (me.id === m.author || admin())
+          item("Удалить", "trash-2", () => act("delete", { id }));
+      }
+      $("details").onclick = () => {
+        const p = peer();
+        modal(
+          room.type === "group" ? "Группа" : "Профиль",
+          avatar(p, true) +
+            `<h2 style="text-align:center;margin:12px">${esc(p.name)}</h2>`,
+        );
+        if (room.type !== "group") {
+          $("panel").insertAdjacentHTML(
+            "beforeend",
+            `<center>@${esc(botNames[p.id] || p.id)}</center>`,
+          );
+          return;
+        }
+        if (admin())
+          item("Добавить участника", "user-plus", () =>
+            form(
+              "Добавить участника",
+              field("username", "@username"),
+              "Добавить",
+              (v) => act("member", { ...v, role: "add" }),
+            ),
+          );
+        for (const u of room.people) {
+          const role =
+            room.owner === u.id
+              ? "Владелец"
+              : room.admins.includes(u.id)
+                ? "Администратор"
+                : "Участник";
+          $("panel").append(
+            button(
+              contact(u, role + " · @" + u.id),
+              () => {
+                if (room.owner === me.id && u.id !== me.id) {
+                  modal(u.name);
+                  item(
+                    room.admins.includes(u.id)
+                      ? "Снять права администратора"
+                      : "Назначить администратором",
+                    "shield-check",
+                    () => act("member", { username: u.id, role: "toggle" }),
+                  );
+                }
+              },
+              "person",
+            ),
+          );
+        }
+      };
+      $("text").oninput = () => {
+        if (Date.now() - lastTyped > 1200) {
+          api("typing", { chat: room.id });
+          lastTyped = Date.now();
+        }
+      };
+      async function send(sticker = "") {
+        const text = sticker ? "" : $("text").value.trim(),
+          chat = room.id;
+        if (!text && !sticker) return;
+        if (!sticker) $("text").value = "";
+        $("stickers").hidden = true;
+        const r = await api("send", { chat, text, sticker });
+        if (room?.id === chat) {
+          if (!r && !$("text").value) $("text").value = text;
+          $("thread").scrollTop = $("thread").scrollHeight;
+        }
+      }
+      $("composer").onsubmit = (e) => {
+        e.preventDefault();
+        send();
+      };
+      $("stick").onclick = () => ($("stickers").hidden = !$("stickers").hidden);
+      for (const i of [
+        "heart",
+        "cat",
+        "star",
+        "rocket",
+        "moon",
+        "flame",
+        "coffee",
+        "sun",
+      ])
+        $("stickers").append(button(icon(i), () => send(i), "sticker"));
+      const toggle = (v) => `<span class="switch ${v ? "on" : ""}"></span>`;
+      function menu() {
+        const d = $("drawer");
+        $("veil").hidden = false;
+        d.innerHTML = "";
+        d.append(
+          button(contact(me, "@" + me.id), profile, "person"),
+          document.createElement("hr"),
+        );
+        for (const [label, i, fn, on] of [
+          ["Новая группа", "users", createGroup],
+          ["Секретный чат", "lock-keyhole", secret],
+          [
+            "Режим призрака",
+            "ghost",
+            async () => {
+              const r = await api("profile", { ...me, ghost: !me.ghost });
+              if (r) {
+                me = r.me;
+                menu();
+                note(
+                  me.ghost
+                    ? "Статус в сети и набор текста скрыты"
+                    : "Статус снова виден",
+                );
+              }
+            },
+            me.ghost,
+          ],
+          ["Настройки", "settings", preferences],
+          ["Оформление", "palette", theme],
+        ])
+          d.append(
+            button(icon(i) + label + (on == null ? "" : toggle(on)), fn),
+          );
+        d.append(
+          document.createElement("hr"),
+          button(icon("log-out") + "Выйти", logout, "item danger"),
+        );
+      }
+      $("menu").onclick = menu;
+      $("veil").onclick = (e) => {
+        if (e.target === $("veil")) $("veil").hidden = true;
+      };
+      document.onkeydown = (e) => {
+        if (e.key === "Escape" && !$("dialog").open) {
+          if (!$("veil").hidden) $("veil").hidden = true;
+          else if (room) closeRoom();
+        }
+      };
+      function logout() {
+        modal("Выйти из CatGram?");
+        item("Выйти", "log-out", async () => {
+          if (await api("auth:logout")) reset();
+        });
+        item("Отмена", "x", dismiss);
+      }
+      function preferences() {
+        modal("Настройки");
+        item("Мой профиль", "user", profile);
+        item("Оформление", "palette", theme);
+        item("Выйти", "log-out", logout);
+      }
+      async function photo(file, size) {
+        const image = await createImageBitmap(file),
+          canvas = document.createElement("canvas"),
+          s = Math.min(1, size / Math.max(image.width, image.height));
+        canvas.width = image.width * s;
+        canvas.height = image.height * s;
+        canvas
+          .getContext("2d")
+          .drawImage(image, 0, 0, canvas.width, canvas.height);
+        image.close();
+        return canvas.toDataURL("image/jpeg", 0.82);
+      }
+      function profile() {
+        let avatarData = me.avatar;
+        form(
+          "Мой профиль",
+          `<button type="button" id="preview">${avatar(me, true)}</button><button type="button" id="upload" class="accent">${icon("camera")}Загрузить фото</button><input hidden type="file" id="picture" accept="image/*"><center class="muted">@${me.id}</center>` +
+            field("name", "Имя", "text", me.name) +
+            field("email", "Email", "email", me.email, false),
+          "Сохранить",
+          async (v) => {
+            const r = await api("profile", { ...me, ...v, avatar: avatarData });
+            if (r) {
+              me = r.me;
+              dismiss();
+              note("Профиль сохранён");
+            }
+          },
+        );
+        $("preview").onclick = $("upload").onclick = () => $("picture").click();
+        $("picture").onchange = async (e) => {
+          try {
+            avatarData = await photo(e.target.files[0], 320);
+            $("preview").innerHTML = avatar(
+              { ...me, avatar: avatarData },
+              true,
+            );
+          } catch {
+            note("Выберите изображение");
+          }
+        };
+      }
+      const walls = [
+        "linear-gradient(145deg,#09121f,#10263c,#0b1628)",
+        "linear-gradient(135deg,#241737,#39265c,#0d1021)",
+        "linear-gradient(150deg,#0a171d,#174140,#071722)",
+        "linear-gradient(150deg,#16181e,#30343a,#07080a)",
+      ];
+      function apply() {
+        const s = document.documentElement.style;
+        s.setProperty(
+          "--wall",
+          settings.image
+            ? `url("${settings.image}")`
+            : walls[settings.wall || 0],
+        );
+        s.setProperty("--primary", settings.color || "#1289f7");
+        s.setProperty("--blue", settings.color || "#49b6ff");
+        s.setProperty("--panel", settings.bubble || "#111c2f");
+        $("snow").innerHTML = settings.snow
+          ? Array.from(
+              { length: 65 },
+              () =>
+                `<i style="width:${1 + Math.random() * 3}px;aspect-ratio:1;left:${Math.random() * 100}%;animation-duration:${6 + Math.random() * 9}s;animation-delay:-${Math.random() * 15}s"></i>`,
+            ).join("")
+          : "";
+        try {
+          localStorage.setItem("theme:" + me.id, JSON.stringify(settings));
+        } catch {
+          note("Недостаточно места для обоев");
+        }
+      }
+      function theme() {
+        modal(
+          "Оформление",
+          `<div class="col"><label class="row"><span class="grow">Акцентный цвет</span><input type="color" id="accent" value="${settings.color || "#1289f7"}"></label><label class="row"><span class="grow">Цвет входящих сообщений</span><input type="color" id="bubble" value="${settings.bubble || "#111c2f"}"></label><b>Обои чата</b><div class="row" id="walls"></div><input hidden id="wallfile" type="file" accept="image/*"></div>`,
+        );
+        $("accent").oninput = (e) => {
+          settings.color = e.target.value;
+          apply();
+        };
+        $("bubble").oninput = (e) => {
+          settings.bubble = e.target.value;
+          apply();
+        };
+        walls.forEach((wall, k) => {
+          const b = button(
+            !settings.image && (settings.wall || 0) === k ? icon("check") : "",
+            () => {
+              settings.image = "";
+              settings.wall = k;
+              apply();
+              theme();
+            },
+            "swatch",
+          );
+          b.style.background = wall;
+          b.ariaLabel = "Обои " + (k + 1);
+          $("walls").append(b);
+        });
+        item("Фото из галереи", "image", () => $("wallfile").click());
+        $("wallfile").onchange = async (e) => {
+          try {
+            settings.image = await photo(e.target.files[0], 1600);
+            apply();
+            theme();
+          } catch {
+            note("Выберите изображение");
+          }
+        };
+        item(
+          "Снег в чате",
+          "snowflake",
+          () => {
+            settings.snow = !settings.snow;
+            apply();
+            theme();
+          },
+          settings.snow,
+        );
+        item("Сбросить тему", "rotate-ccw", () => {
+          settings = {};
+          apply();
+          theme();
+        });
+      }
+    </script>
+    <style>
+  /* ======================= CatGram · Telegram-навигация ======================= */
+
+  /* 1. Скрываем старую гамбургер-кнопку и выезжающий drawer */
+  #menu,
+  #veil {
+    display: none !important;
+  }
+
+  /* 2. Шапка: кнопка поиска + плавно раскрывающаяся строка */
+  #cg-search-btn {
+    color: var(--muted);
+    transition: color .25s, background .25s;
+  }
+  #sidebar.cg-search-open #cg-search-btn {
+    color: var(--blue);
+    background: #ffffff0d;
+  }
+  #query {
+    overflow: hidden;
+    transition:
+      height .38s var(--ease),
+      margin .38s var(--ease),
+      opacity .28s ease,
+      border-color .3s;
+  }
+  #sidebar:not(.cg-search-open) #query {
+    height: 0;
+    margin-block: 0;
+    opacity: 0;
+    border-color: transparent;
+    pointer-events: none;
+  }
+  #contacts {
+    flex: 1;
+    min-height: 0;
+    padding-bottom: 112px;
+  }
+
+  /* 3. Парящий нижний «островок» */
+  #cg-dock {
+    position: fixed;
+    left: 50%;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 70;
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    width: min(380px, calc(100vw - 24px));
+    padding: 6px;
+    border-radius: 24px;
+    background: rgba(14, 23, 40, .68);
+    border: 1px solid rgba(255, 255, 255, .09);
+    box-shadow:
+      0 18px 50px rgba(0, 0, 0, .62),
+      0 0 0 1px rgba(0, 0, 0, .35),
+      inset 0 1px 0 rgba(255, 255, 255, .09);
+    backdrop-filter: blur(20px) saturate(170%);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    transition:
+      transform .45s var(--ease),
+      opacity .3s ease;
+  }
+  #cg-dock.hide {
+    transform: translateX(-50%) translateY(150%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .cg-tab {
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 2px 7px;
+    border-radius: 17px;
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .01em;
+    line-height: 1;
+    background: none;
+  }
+  .cg-tab .ic {
+    width: 22px;
+    height: 22px;
+  }
+  .cg-tab:hover {
+    background: #ffffff0a;
+    color: #dce8fb;
+  }
+  .cg-tab.on {
+    color: #fff;
+    background: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--primary) 46%, transparent),
+      color-mix(in srgb, var(--primary) 12%, transparent)
+    );
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--primary) 45%, transparent),
+      0 6px 18px color-mix(in srgb, var(--primary) 22%, transparent);
+  }
+
+  /* 4. Полноэкранный лист (Настройки / Профиль) */
+  #cg-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(165deg, #0c1728 0%, #070e1c 55%, #050a14 100%);
+    transform: translateY(101%);
+    transition: transform .5s var(--ease);
+    will-change: transform;
+  }
+  #cg-sheet.open {
+    transform: translateY(0);
+  }
+  #cg-sheet > header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+    background: #0b1524cc;
+    backdrop-filter: blur(18px);
+    flex: none;
+  }
+  #cg-sheet-title {
+    font-size: 19px;
+    letter-spacing: -.4px;
+  }
+  #cg-sheet-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 18px 16px 130px;
+    scrollbar-width: thin;
+    scrollbar-color: #ffffff18 transparent;
+  }
+  #cg-sheet-body > div {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .cg-sec {
+    margin-bottom: 26px;
+  }
+  .cg-sec > h3 {
+    margin: 0 0 10px 4px;
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .cg-card {
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .035);
+    border: 1px solid rgba(255, 255, 255, .07);
+    overflow: hidden;
+  }
+  .cg-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, .05);
+    background: none;
+    color: inherit;
+    font-size: 15.5px;
+  }
+  .cg-row:last-child {
+    border-bottom: 0;
+  }
+  .cg-row:hover {
+    background: #ffffff08;
+  }
+  .cg-row .ic {
+    color: var(--blue);
+  }
+  .cg-row .grow {
+    min-width: 0;
+  }
+  .cg-row small {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  .cg-row.danger,
+  .cg-row.danger .ic {
+    color: #ff818a;
+  }
+
+  .cg-color {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 50px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 10px;
+    background: none;
+    cursor: pointer;
+  }
+  .cg-color::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+  .cg-color::-webkit-color-swatch {
+    border: 0;
+    border-radius: 9px;
+  }
+
+  .cg-themes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+  .cg-theme {
+    height: 68px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, .12);
+    font-size: 12.5px;
+    font-weight: 650;
+    color: #fff;
+    text-shadow: 0 1px 6px #000a;
+    flex-direction: column;
+  }
+  .cg-theme.sel {
+    box-shadow:
+      inset 0 0 0 2px var(--blue),
+      0 6px 18px #0006;
+  }
+  .cg-walls {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+  }
+  .swatch {
+    height: 62px;
+    flex: 1;
+    border-radius: 12px;
+    border: 1px solid #ffffff21;
+  }
+  .swatch.sel {
+    box-shadow:
+      inset 0 0 0 2px var(--blue),
+      0 6px 16px #0006;
+    color: #fff;
+  }
+
+  /* 5. Профиль */
+  .cg-avabox {
+    position: relative;
+    width: 132px;
+    margin: 6px auto 14px;
+  }
+  .cg-avabox .avatar.big {
+    width: 132px;
+    height: 132px;
+    font-size: 44px;
+    border-radius: 50%;
+    box-shadow: 0 14px 38px #000a;
+  }
+  .cg-cam {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(140deg, #19adff, var(--primary));
+    color: #fff;
+    box-shadow:
+      0 8px 22px #007bff55,
+      inset 0 1px 0 #ffffff40;
+    border: 2px solid #0a1424;
+  }
+  .cg-proftitle {
+    text-align: center;
+    font-size: 22px;
+    letter-spacing: -.4px;
+  }
+  .cg-profsub {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 22px;
+  }
+  .cg-field {
+    display: block;
+    padding: 11px 15px;
+    margin-bottom: 12px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .04);
+    border: 1px solid rgba(255, 255, 255, .07);
+    transition: border-color .25s, box-shadow .25s;
+  }
+  .cg-field:focus-within {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px #1698ff18;
+  }
+  .cg-field > span {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .cg-field input,
+  .cg-field textarea {
+    width: 100%;
+    background: none;
+    border: 0;
+    outline: none;
+    color: #fff;
+    font-size: 15.5px;
+    resize: none;
+  }
+  .cg-field textarea {
+    min-height: 62px;
+    line-height: 1.45;
+  }
+  .cg-field input[readonly] {
+    color: var(--muted);
+  }
+  .cg-save {
+    width: 100%;
+    height: 54px;
+    border-radius: 16px;
+    font-size: 16.5px;
+    font-weight: 650;
+    margin: 8px 0 22px;
+  }
+
+  /* 6. Свайп-назад в чате */
+  #room {
+    touch-action: pan-y;
+    will-change: transform;
+  }
+
+  /* 7. Панель стикеров и эмодзи */
+  #stickers {
+    display: block;
+    max-width: 100%;
+    margin: 0 0 10px;
+    padding: 8px 10px 10px;
+    max-height: 288px;
+    overflow: auto;
+    border-radius: 18px;
+    background: rgba(15, 25, 43, .82);
+    border: 1px solid rgba(255, 255, 255, .08);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    scrollbar-width: thin;
+    scrollbar-color: #ffffff18 transparent;
+  }
+  .st-tabs {
+    position: sticky;
+    top: -8px;
+    z-index: 2;
+    display: flex;
+    gap: 6px;
+    padding: 8px 0;
+    margin-top: -8px;
+    background: rgba(15, 25, 43, .92);
+    backdrop-filter: blur(10px);
+  }
+  .st-tab {
+    flex: 1;
+    height: 33px;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--muted);
+  }
+  .st-tab.on {
+    background: color-mix(in srgb, var(--primary) 26%, transparent);
+    color: var(--blue);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 40%, transparent);
+  }
+  .st-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .st-cell {
+    aspect-ratio: 1;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, .045);
+    border: 1px solid rgba(255, 255, 255, .05);
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+    line-height: 1;
+  }
+  .st-cell:hover {
+    background: rgba(255, 255, 255, .1);
+    transform: translateY(-2px) scale(1.05);
+  }
+  .st-cell .ic {
+    width: 46px;
+    height: 46px;
+    stroke-width: 1.4;
+  }
+
+  /* Анимация появления стикера в чате */
+  @keyframes stPop {
+    0% {
+      transform: scale(.35) rotate(-14deg);
+      opacity: 0;
+    }
+    55% {
+      transform: scale(1.14) rotate(6deg);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1) rotate(0);
+      opacity: 1;
+    }
+  }
+  .bubble.fresh .sticker .ic {
+    animation: stPop .5s cubic-bezier(.22, 1, .36, 1);
+  }
+  .bubble.fresh .sticker {
+    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--blue) 45%, transparent));
+  }
+
+  /* 8. Мелкие доработки */
+  .cg-action {
+    width: calc(100% - 20px);
+    margin: 0 10px 8px;
+    padding: 13px 16px;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, .045);
+    border: 1px solid rgba(255, 255, 255, .07);
+    color: #dce8fb;
+    font-size: 15px;
+    font-weight: 550;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+  .cg-action .ic {
+    color: var(--blue);
+  }
+  .cg-action:hover {
+    background: rgba(255, 255, 255, .09);
+  }
+  .cg-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #3ddc84;
+    box-shadow: 0 0 0 3px #3ddc8433;
+    flex: none;
+  }
+  #toast {
+    bottom: 112px;
+    z-index: 90;
+  }
+
+  @media (max-width: 720px) {
+    .cg-tab {
+      font-size: 10px;
+    }
+    .cg-tab .ic {
+      width: 21px;
+      height: 21px;
+    }
+    #cg-sheet-body {
+      padding: 16px 14px 130px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #cg-dock,
+    #cg-sheet,
+    #query,
+    .bubble.fresh .sticker .ic {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  const $$ = (id) => document.getElementById(id);
+
+  /* ============================================================
+     0. Новые SVG-символы: иконка чата + 16 многоцветных стикеров
+     ============================================================ */
+  const SYMBOLS = `
+  <symbol id="i-chat" viewBox="0 0 24 24">
+    <path d="M7.9 20A9 9 0 1 0 4 16.1L2.5 21.5z"/>
+  </symbol>
+
+  <symbol id="i-st1" viewBox="0 0 24 24" stroke="none">
+    <path fill="#ffb648" d="M4.2 4.4 7.8 7.6h8.4l3.6-3.2-.9 7.8v3.3A6.9 6.9 0 0 1 12 22.4 6.9 6.9 0 0 1 5.1 15.5v-3.3z"/>
+    <ellipse cx="9.4" cy="13.5" rx="1.25" ry="1.55" fill="#3a2a1a"/>
+    <ellipse cx="14.6" cy="13.5" rx="1.25" ry="1.55" fill="#3a2a1a"/>
+    <path fill="#ff8fa3" d="M12 15.6 10.9 14.7h2.2z"/>
+    <path fill="none" stroke="#3a2a1a" stroke-width="1" stroke-linecap="round" d="M9.8 17.1q2.2 1.3 4.4 0"/>
+  </symbol>
+
+  <symbol id="i-st2" viewBox="0 0 24 24" stroke="none">
+    <path fill="#ff3b6b" d="M12 21.3S3.6 16.1 3.6 10.3A5.3 5.3 0 0 1 12 6.7a5.3 5.3 0 0 1 8.4 3.6c0 5.8-8.4 11-8.4 11z"/>
+    <path fill="none" stroke="#ff9ab5" stroke-width="1.5" stroke-linecap="round" d="M8.1 9.6a2.7 2.7 0 0 1 2.5-1.6"/>
+  </symbol>
+
+  <symbol id="i-st3" viewBox="0 0 24 24" stroke="none">
+    <path fill="#ffd23f" d="M12 2.4l2.85 6 6.5.85-4.78 4.45 1.22 6.5L12 17.1l-5.79 3.1 1.22-6.5L2.65 9.25l6.5-.85z"/>
+    <path fill="#fff3a8" d="M12 6.1 13.5 9.4l3.3.4-2.5 2.3.6 3.3L12 13.9z"/>
+  </symbol>
+
+  <symbol id="i-st4" viewBox="0 0 24 24" stroke="none">
+    <path fill="#e8eefc" d="M12 1.8c3 2 5 5.7 5 9.7 0 2-.6 3.9-1.5 5.5h-7C7.6 15.4 7 13.5 7 11.5c0-4 2-7.7 5-9.7z"/>
+    <path fill="#ff4d5e" d="M12 1.8c3 2 5 5.7 5 9.7 0 .8-.1 1.6-.3 2.3L12 9.5 7.3 13.8c-.2-.7-.3-1.5-.3-2.3 0-4 2-7.7 5-9.7z"/>
+    <circle cx="12" cy="11" r="1.9" fill="#7fd8ff"/>
+    <path fill="#ff4d5e" d="M7 16.2 4.4 19.8 8 18.4zM17 16.2l2.6 3.6L16 18.4z"/>
+    <path fill="#ffb648" d="M10.4 18.6h3.2L12 23.2z"/>
+  </symbol>
+
+  <symbol id="i-st5" viewBox="0 0 24 24" stroke="none">
+    <path fill="#ffd23f" d="M20.2 14.7A8.6 8.6 0 0 1 9.3 3.8 8.6 8.6 0 1 0 20.2 14.7z"/>
+    <circle cx="16.2" cy="5.9" r="1.05" fill="#fff3a8"/>
+    <circle cx="19.4" cy="9.8" r=".7" fill="#fff3a8"/>
+  </symbol>
+
+  <symbol id="i-st6" viewBox="0 0 24 24" stroke="none">
+    <path fill="#ff7a18" d="M12 1.9c1.1 4 5.1 5.6 5.1 10.2a5.1 5.1 0 0 1-10.2 0c0-2 1-3.1 2.1-3.6 0 2 1 3.1 2.1 3.1 0-3.1-1.1-5.2.9-9.7z"/>
+    <path fill="#ffd23f" d="M12 12.1c.6 1.6 2.1 2.3 2.1 4.1a2.1 2.1 0 0 1-4.2 0c0-1 .6-1.7 1.1-2.1.3.6.7.9 1 .9 0-1.2-.4-2 0-2.9z"/>
+  </symbol>
+
+  <symbol id="i-st7" viewBox="0 0 24 24" stroke="none">
+    <path fill="#c98a5b" d="M3.9 8.1h13.2v5.1a6.1 6.1 0 0 1-6.1 6.1h-1a6.1 6.1 0 0 1-6.1-6.1z"/>
+    <path fill="#a86a3d" d="M17.1 9.2h2.2a2.85 2.85 0 0 1 0 5.7h-2.2z"/>
+    <path fill="#f6f2ea" d="M6.3 8.1h8.4v1.6H6.3z"/>
+    <path fill="none" stroke="#d9a273" stroke-width="1.3" stroke-linecap="round" d="M8.6 5.6c.7-.8-.7-1.5 0-2.4M12.1 5.6c.7-.8-.7-1.5 0-2.4"/>
+  </symbol>
+
+  <symbol id="i-st8" viewBox="0 0 24 24" stroke="none">
+    <circle cx="12" cy="12" r="5.1" fill="#ffd23f"/>
+    <g fill="none" stroke="#ffb648" stroke-width="1.9" stroke-linecap="round">
+      <path d="M12 1.7v2.4M12 19.9v2.4M1.7 12h2.4M19.9 12h2.4"/>
+      <path d="M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M19.2 4.8l-1.7 1.7M6.5 17.5l-1.7 1.7"/>
+    </g>
+  </symbol>
+
+  <symbol id="i-st9" viewBox="0 0 24 24" stroke="none">
+    <path fill="#b3a6ff" d="M5 20.4V11.2a7 7 0 0 1 14 0v9.2l-2.35-2-2.35 2-2.3-2-2.3 2-2.35-2z"/>
+    <circle cx="9.5" cy="10.4" r="1.45" fill="#2a2350"/>
+    <circle cx="14.5" cy="10.4" r="1.45" fill="#2a2350"/>
+    <ellipse cx="12" cy="14.2" rx="1.7" ry="1.2" fill="#2a2350"/>
+  </symbol>
+
+  <symbol id="i-st10" viewBox="0 0 24 24" stroke="none">
+    <path fill="#ff4d5e" d="M2.8 21.4 7.2 9.6l8.6 8.6z"/>
+    <path fill="#ffd23f" d="M7.2 9.6 14 16.4l-2.9 1-4.9-5z"/>
+    <path fill="#49b6ff" d="m14.7 3.1 1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>
+    <circle cx="19.2" cy="11.2" r="1.15" fill="#9be36b"/>
+    <circle cx="11" cy="4.4" r=".95" fill="#ff9ab5"/>
+  </symbol>
+
+  <symbol id="i-st11" viewBox="0 0 24 24" stroke="none">
+    <g fill="#ff8fb1">
+      <circle cx="12" cy="5.9" r="3.5"/>
+      <circle cx="17.6" cy="10" r="3.5"/>
+      <circle cx="15.5" cy="16.6" r="3.5"/>
+      <circle cx="8.5" cy="16.6" r="3.5"/>
+      <circle cx="6.4" cy="10" r="3.5"/>
+    </g>
+    <circle cx="12" cy="12" r="3.1" fill="#ffd23f"/>
+  </symbol>
+
+  <symbol id="i-st12" viewBox="0 0 24 24" stroke="none">
+    <g fill="none" stroke-width="1.75" stroke-linecap="round">
+      <path stroke="#ff4d5e" d="M3.4 18.2a8.6 8.6 0 0 1 17.2 0"/>
+      <path stroke="#ffb648" d="M5.5 18.2a6.5 6.5 0 0 1 13 0"/>
+      <path stroke="#ffe14d" d="M7.6 18.2a4.4 4.4 0 0 1 8.8 0"/>
+      <path stroke="#5cd67a" d="M9.6 18.2a2.4 2.4 0 0 1 4.8 0"/>
+    </g>
+  </symbol>
+
+  <symbol id="i-st13" viewBox="0 0 24 24" stroke="none">
+    <path fill="#ffd23f" d="M12 2.2 21.1 21.6H2.9z"/>
+    <path fill="#ffb648" d="M12 2.2 21.1 21.6H12z"/>
+    <circle cx="12" cy="9.1" r="1.45" fill="#e8452f"/>
+    <circle cx="15.1" cy="15.1" r="1.45" fill="#e8452f"/>
+    <circle cx="9.4" cy="16" r="1.3" fill="#e8452f"/>
+    <circle cx="11.1" cy="12.8" r="1" fill="#5cd67a"/>
+  </symbol>
+
+  <symbol id="i-st14" viewBox="0 0 24 24" stroke="none">
+    <path fill="#ffd23f" d="M2.9 7.9 7 12.1 12 4.8l5 7.3 4.1-4.2-1.5 10.5H4.4z"/>
+    <path fill="#ffb648" d="M3 18.4h18v2.7H3z"/>
+    <circle cx="2.9" cy="6.9" r="1.65" fill="#ff4d5e"/>
+    <circle cx="12" cy="3.9" r="1.65" fill="#49b6ff"/>
+    <circle cx="21.1" cy="6.9" r="1.65" fill="#9be36b"/>
+  </symbol>
+
+  <symbol id="i-st15" viewBox="0 0 24 24" stroke="none">
+    <path fill="#ffd9a0" d="M7.9 10.2h8.2L12 22.4z"/>
+    <path fill="#e3b271" d="M12 10.2h4.1L12 22.4z"/>
+    <circle cx="10.4" cy="8" r="3.4" fill="#ff9ab5"/>
+    <circle cx="14.1" cy="8.1" r="3.4" fill="#9be36b"/>
+    <circle cx="12.1" cy="5.2" r="3.4" fill="#ffd23f"/>
+  </symbol>
+
+  <symbol id="i-st16" viewBox="0 0 24 24" stroke="none">
+    <path fill="#ffd23f" d="M13.9 1.9 4.6 13.3h5.1l-1.3 8.8 10.4-13.1h-5.5z"/>
+    <path fill="#fff3a8" d="M13.9 1.9 8.5 8.9h4.1l-.9 5.2 4.4-5.1z"/>
+  </symbol>
+  `;
+  const defs = document.querySelector("svg defs");
+  if (defs) defs.insertAdjacentHTML("beforeend", SYMBOLS);
+
+  /* ============================================================
+     1. Кнопка поиска в шапке
+     ============================================================ */
+  const sidebar = $$("sidebar");
+  const header = sidebar.querySelector("header");
+  const searchBtn = document.createElement("button");
+  searchBtn.className = "round";
+  searchBtn.id = "cg-search-btn";
+  searchBtn.setAttribute("aria-label", "Поиск");
+  searchBtn.innerHTML = icon("search");
+  header.append(searchBtn);
+
+  searchBtn.onclick = () => {
+    const open = !sidebar.classList.contains("cg-search-open");
+    sidebar.classList.toggle("cg-search-open", open);
+    if (open) {
+      setTimeout(() => $$("search").focus(), 250);
+    } else {
+      $$("search").value = "";
+      if (typeof tab !== "undefined" && tab !== "contacts") list();
+      else if (typeof tab !== "undefined") list();
+    }
+  };
+
+  /* ============================================================
+     2. Нижний островок с 4 вкладками
+     ============================================================ */
+  const DOCK_TABS = [
+    { id: "chats", label: "Чаты", icon: "chat" },
+    { id: "contacts", label: "Контакты", icon: "users" },
+    { id: "settings", label: "Настройки", icon: "settings" },
+    { id: "profile", label: "Профиль", icon: "user" },
+  ];
+
+  const dock = document.createElement("nav");
+  dock.id = "cg-dock";
+  dock.setAttribute("aria-label", "Навигация");
+  for (const t of DOCK_TABS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "cg-tab";
+    b.dataset.tab = t.id;
+    b.innerHTML = icon(t.icon) + "<span>" + t.label + "</span>";
+    b.onclick = () => setTab(t.id);
+    dock.append(b);
+  }
+  document.body.append(dock);
+
+  let tab = "chats";
+
+  function markTab() {
+    dock.querySelectorAll(".cg-tab").forEach((b) =>
+      b.classList.toggle("on", b.dataset.tab === tab)
+    );
+  }
+  markTab();
+
+  function syncDock() {
+    const visible = !$$("app").hidden && $$("room").hidden;
+    dock.classList.toggle("hide", !visible);
+  }
+  syncDock();
+  new MutationObserver(syncDock).observe($$("app"), {
+    attributes: true,
+    attributeFilter: ["hidden"],
+  });
+  new MutationObserver(syncDock).observe($$("room"), {
+    attributes: true,
+    attributeFilter: ["hidden"],
+  });
+
+  /* ============================================================
+     3. Полноэкранный лист
+     ============================================================ */
+  const sheet = document.createElement("div");
+  sheet.id = "cg-sheet";
+  sheet.innerHTML =
+    '<header><button class="round" id="cg-sheet-back" aria-label="Назад">' +
+    icon("chevron-left") +
+    '</button><h2 class="grow" id="cg-sheet-title"></h2></header>' +
+    '<div id="cg-sheet-body"></div>';
+  document.body.append(sheet);
+
+  $$("cg-sheet-back").onclick = () => setTab("chats");
+
+  function openSheet(title, html) {
+    $$("cg-sheet-title").textContent = title;
+    $$("cg-sheet-body").innerHTML = html;
+    $$("cg-sheet-body").scrollTop = 0;
+    sheet.classList.add("open");
+  }
+  function closeSheet() {
+    sheet.classList.remove("open");
+  }
+
+  function setTab(id) {
+    tab = id;
+    markTab();
+    if (id === "chats") {
+      closeSheet();
+      if (room) closeRoom();
+      list();
+    } else if (id === "contacts") {
+      closeSheet();
+      if (room) closeRoom();
+      renderContactsView();
+      refreshChats().then(() => {
+        if (tab === "contacts") renderContactsView();
+      });
+    } else if (id === "settings") {
+      openSettingsSheet();
+    } else if (id === "profile") {
+      openProfileSheet();
+    }
+  }
+
+  /* ============================================================
+     4. Поиск: чаты + сообщения + глобальные пользователи
+     ============================================================ */
+  const _list = list;
+
+  async function refreshChats() {
+    const r = await api("list", { q: "" });
+    if (r && r.chats) chats = r.chats;
+    return r;
+  }
+
+  async function searchRender(q) {
+    const rev = ++revision;
+    const [r, l] = await Promise.all([api("search", { q }), api("list", { q: "" })]);
+    if (rev !== revision || !r) return;
+    if (l && l.chats) chats = l.chats;
+
+    const root = $$("contacts");
+    root.replaceChildren();
+
+    const ql = q.toLowerCase().replace(/^@/, "");
+    const matched = (chats || []).filter((c) => {
+      const p = c.peer || {};
+      const name = (c.name || p.name || "").toLowerCase();
+      const id = (p.id || c.id || "").toLowerCase();
+      const last = (c.last || "").toLowerCase();
+      return name.includes(ql) || id.includes(ql) || last.includes(ql);
+    });
+
+    const title = (text) => {
+      const d = document.createElement("div");
+      d.className = "cg-sec";
+      d.style.margin = "12px 16px 6px";
+      const h = document.createElement("h3");
+      h.textContent = text;
+      h.style.margin = "0";
+      h.style.fontSize = "11.5px";
+      h.style.letterSpacing = ".12em";
+      h.style.textTransform = "uppercase";
+      h.style.color = "var(--muted)";
+      d.append(h);
+      return d;
+    };
+
+    if (matched.length) {
+      root.append(title("Чаты и сообщения"));
+      for (const c of matched) {
+        const sub = c.last || (c.type === "group" ? "Группа" : "Начать общение");
+        const b = button(
+          contact(c.peer || c, sub, c.type === "secret" ? icon("lock-keyhole") : ""),
+          () => openRoom(c.id),
+          "person"
+        );
+        b.dataset.chat = c.id;
+        root.append(b);
+      }
+    }
+
+    if ((r.users || []).length) {
+      root.append(title("Глобальный поиск по @username"));
+      for (const u of r.users) {
+        root.append(
+          button(
+            contact(u, "@" + (botNames[u.id] || u.id)),
+            () => create({ type: "direct", members: [u.id] }),
+            "person"
+          )
+        );
+      }
+    }
+
+    if (!root.children.length) {
+      root.innerHTML = '<div class="empty">Ничего не найдено</div>';
+    }
+  }
+
+  /* Переопределяем глобальный list(), сохраняя поведение оригинала */
+  list = function () {
+    const q = ($$("search").value || "").trim();
+    if (q) return searchRender(q);
+    if (tab === "contacts") {
+      renderContactsView();
+      refreshChats().then(() => {
+        if (tab === "contacts") renderContactsView();
+      });
+      return;
+    }
+    return _list();
+  };
+
+  /* ============================================================
+     5. Вкладка «Контакты»
+     ============================================================ */
+  function addContact() {
+    form(
+      "Добавить контакт",
+      field("username", "@username"),
+      "Найти",
+      async (v) => {
+        const r = await api("search", { q: v.username });
+        if (!r) return;
+        const u = (r.users || [])[0];
+        if (!u) {
+          $$("notice").textContent = "Пользователь не найден";
+          return;
+        }
+        await create({ type: "direct", members: [u.id] });
+      }
+    );
+  }
+
+  function renderContactsView() {
+    const root = $$("contacts");
+    root.replaceChildren();
+
+    root.append(
+      button(
+        icon("user-plus") + "<span>Добавить контакт по @username</span>",
+        addContact,
+        "cg-action"
+      ),
+      button(icon("users") + "<span>Новая группа</span>", createGroup, "cg-action"),
+      button(
+        icon("lock-keyhole") + "<span>Секретный чат</span>",
+        secret,
+        "cg-action"
+      )
+    );
+
+    const peers = (chats || []).filter((c) => c.peer);
+    if (!peers.length) {
+      const e = document.createElement("div");
+      e.className = "empty";
+      e.innerHTML = icon("users") + "<br><br>Пока нет контактов";
+      root.append(e);
+      return;
+    }
+
+    for (const c of peers) {
+      const u = c.peer;
+      const online = !!(c.online || u.online);
+      const sub =
+        "@" + (botNames[u.id] || u.id) + (online ? " · в сети" : " · не в сети");
+      const b = button(
+        contact(u, sub, online ? '<i class="cg-dot"></i>' : ""),
+        () => openRoom(c.id),
+        "person"
+      );
+      b.dataset.chat = c.id;
+      root.append(b);
+    }
+  }
+
+  /* ============================================================
+     6. Настройки (полноэкранный лист)
+     ============================================================ */
+  const THEMES = [
+    { name: "Ночь", color: "#1289f7", bubble: "#111c2f", wall: 0 },
+    { name: "Неон", color: "#a855f7", bubble: "#1d1430", wall: 1 },
+    { name: "Океан", color: "#12b8a6", bubble: "#0f2a2c", wall: 2 },
+    { name: "Графит", color: "#8b9bb4", bubble: "#1b1e24", wall: 3 },
+  ];
+
+  function settingsHTML() {
+    const s = settings || {};
+    return `
+    <div>
+      <div class="cg-sec">
+        <h3>Оформление и темы</h3>
+        <div class="cg-card">
+          <div class="cg-row" style="display:block">
+            <div class="cg-themes" id="cg-themes"></div>
+          </div>
+          <div class="cg-row">
+            ${icon("palette")}
+            <span class="grow">Акцентный цвет</span>
+            <input class="cg-color" type="color" id="cg-accent" value="${esc(s.color || "#1289f7")}">
+          </div>
+          <div class="cg-row">
+            ${icon("chat")}
+            <span class="grow">Цвет входящих сообщений</span>
+            <input class="cg-color" type="color" id="cg-bubble" value="${esc(s.bubble || "#111c2f")}">
+          </div>
+          <div class="cg-row" style="display:block">
+            <div class="muted" style="margin-bottom:10px">Обои чата</div>
+            <div class="cg-walls" id="cg-walls"></div>
+          </div>
+          <button type="button" class="cg-row" id="cg-wallfile-btn">
+            ${icon("image")}<span class="grow">Фото из галереи</span>
+          </button>
+          <button type="button" class="cg-row" id="cg-snow">
+            ${icon("snowflake")}<span class="grow">Снег в чате</span>
+            <span class="switch ${s.snow ? "on" : ""}"></span>
+          </button>
+          <button type="button" class="cg-row" id="cg-reset">
+            ${icon("rotate-ccw")}<span class="grow">Сбросить тему</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="cg-sec">
+        <h3>Конфиденциальность</h3>
+        <div class="cg-card">
+          <button type="button" class="cg-row" id="cg-ghost">
+            ${icon("ghost")}
+            <span class="grow">
+              Режим призрака
+              <small>Скрывает статус «в сети» и индикатор набора текста</small>
+            </span>
+            <span class="switch ${me && me.ghost ? "on" : ""}"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="cg-sec">
+        <h3>Данные и сервер</h3>
+        <div class="cg-card">
+          <div class="cg-row">
+            ${icon("server")}
+            <span class="grow">Сервер<small>${esc(location.host || "локальный")}</small></span>
+          </div>
+          <div class="cg-row">
+            ${icon("shield-check")}
+            <span class="grow">Соединение<small id="cg-conn">${typeof socket !== "undefined" && socket && socket.connected ? "Подключено" : "Нет соединения"}</small></span>
+          </div>
+          <div class="cg-row">
+            ${icon("lock-keyhole")}
+            <span class="grow">Протокол<small>${esc(location.protocol === "https:" ? "HTTPS · защищено" : "HTTP")}</small></span>
+          </div>
+          <button type="button" class="cg-row" id="cg-data-logout">
+            ${icon("log-out")}<span class="grow">Выйти из аккаунта</span>
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function openSettingsSheet() {
+    openSheet("Настройки", settingsHTML());
+    wireSettings();
+  }
+
+  function wireSettings() {
+    const s = settings || {};
+
+    /* Темы */
+    const themesEl = $$("cg-themes");
+    themesEl.innerHTML = THEMES.map(
+      (t, i) =>
+        `<button type="button" class="cg-theme" data-i="${i}" style="background:linear-gradient(145deg,${t.bubble},${t.color}66)">${esc(t.name)}</button>`
+    ).join("");
+    themesEl.querySelectorAll(".cg-theme").forEach((b) => {
+      const t = THEMES[+b.dataset.i];
+      if (
+        !s.image &&
+        (s.color || "#1289f7") === t.color &&
+        (s.bubble || "#111c2f") === t.bubble &&
+        (s.wall || 0) === t.wall
+      )
+        b.classList.add("sel");
+      b.onclick = () => {
+        settings.color = t.color;
+        settings.bubble = t.bubble;
+        settings.wall = t.wall;
+        settings.image = "";
+        apply();
+        openSettingsSheet();
+      };
+    });
+
+    /* Цвета */
+    $$("cg-accent").oninput = (e) => {
+      settings.color = e.target.value;
+      apply();
+    };
+    $$("cg-bubble").oninput = (e) => {
+      settings.bubble = e.target.value;
+      apply();
+    };
+
+    /* Обои */
+    const wallsEl = $$("cg-walls");
+    wallsEl.innerHTML = "";
+    walls.forEach((w, k) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "swatch";
+      b.style.background = w;
+      b.setAttribute("aria-label", "Обои " + (k + 1));
+      if (!settings.image && (settings.wall || 0) === k) {
+        b.classList.add("sel");
+        b.innerHTML = icon("check");
+      }
+      b.onclick = () => {
+        settings.image = "";
+        settings.wall = k;
+        apply();
+        wallsEl.querySelectorAll(".swatch").forEach((x, i) => {
+          x.classList.toggle("sel", i === k);
+          x.innerHTML = i === k ? icon("check") : "";
+        });
+      };
+      wallsEl.append(b);
+    });
+
+    /* Фото из галереи */
+    $$("cg-wallfile-btn").onclick = () => {
+      const inp = document.createElement("input");
+      inp.type = "file";
+      inp.accept = "image/*";
+      inp.onchange = async () => {
+        try {
+          settings.image = await photo(inp.files[0], 1600);
+          apply();
+          openSettingsSheet();
+        } catch {
+          note("Выберите изображение");
+        }
+      };
+      inp.click();
+    };
+
+    /* Снег */
+    $$("cg-snow").onclick = () => {
+      settings.snow = !settings.snow;
+      apply();
+      $$("cg-snow").querySelector(".switch").classList.toggle("on", !!settings.snow);
+    };
+
+    /* Сброс */
+    $$("cg-reset").onclick = () => {
+      settings = {};
+      apply();
+      openSettingsSheet();
+    };
+
+    /* Призрак */
+    $$("cg-ghost").onclick = async () => {
+      const r = await api("profile", { ...me, ghost: !me.ghost });
+      if (!r) return;
+      me = r.me;
+      $$("cg-ghost")
+        .querySelector(".switch")
+        .classList.toggle("on", !!me.ghost);
+      note(
+        me.ghost
+          ? "Статус в сети и набор текста скрыты"
+          : "Статус снова виден"
+      );
+    };
+
+    /* Выход */
+    $$("cg-data-logout").onclick = () => logout();
+
+    /* Живой статус соединения */
+    const conn = $$("cg-conn");
+    if (conn && typeof socket !== "undefined" && socket) {
+      const sync = () => {
+        const el = $$("cg-conn");
+        if (el)
+          el.textContent = socket.connected ? "Подключено" : "Нет соединения";
+      };
+      socket.on("connect", sync);
+      socket.on("disconnect", sync);
+    }
+  }
+
+  /* ============================================================
+     7. Профиль (полноэкранный лист)
+     ============================================================ */
+  function profileHTML() {
+    const bio =
+      (me && me.bio) || localStorage.getItem("cgBio:" + me.id) || "";
+    return `
+    <div>
+      <div class="cg-avabox">
+        <div id="cg-avaprev">${avatar(me, true)}</div>
+        <button type="button" class="cg-cam" id="cg-cam" aria-label="Загрузить фото">${icon("camera")}</button>
+      </div>
+      <h2 class="cg-proftitle">${esc(me.name)}</h2>
+      <div class="cg-profsub">@${esc(me.id)}</div>
+
+      <div class="cg-sec">
+        <h3>Личные данные</h3>
+        <label class="cg-field">
+          <span>Имя</span>
+          <input id="cg-name" type="text" maxlength="50" value="${esc(me.name || "")}" placeholder="Ваше имя">
+        </label>
+        <label class="cg-field">
+          <span>@username</span>
+          <input id="cg-user" type="text" value="@${esc(me.id)}" readonly>
+        </label>
+        <label class="cg-field">
+          <span>О себе (Bio)</span>
+          <textarea id="cg-bio" maxlength="300" placeholder="Несколько слов о себе…">${esc(bio)}</textarea>
+        </label>
+        <label class="cg-field">
+          <span>Email</span>
+          <input id="cg-email" type="email" maxlength="256" value="${esc(me.email || "")}" placeholder="you@example.com">
+        </label>
+        <button type="button" class="primary cg-save" id="cg-save">Сохранить профиль</button>
+      </div>
+
+      <div class="cg-sec">
+        <h3>Аккаунт</h3>
+        <div class="cg-card">
+          <button type="button" class="cg-row danger" id="cg-out">
+            ${icon("log-out")}<span class="grow">Выйти из аккаунта</span>
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function openProfileSheet() {
+    openSheet("Профиль", profileHTML());
+    wireProfile();
+  }
+
+  function wireProfile() {
+    let avatarData = me.avatar || "";
+
+    const preview = $$("cg-avaprev");
+
+    const pick = () => {
+      const inp = document.createElement("input");
+      inp.type = "file";
+      inp.accept = "image/*";
+      inp.onchange = async () => {
+        try {
+          avatarData = await photo(inp.files[0], 320);
+          preview.innerHTML = avatar({ ...me, avatar: avatarData }, true);
+        } catch {
+          note("Выберите изображение");
+        }
+      };
+      inp.click();
+    };
+    $$("cg-cam").onclick = pick;
+    preview.onclick = pick;
+
+    $$("cg-save").onclick = async () => {
+      const btn = $$("cg-save");
+      btn.disabled = true;
+      const name = $$("cg-name").value.trim() || me.name;
+      const email = $$("cg-email").value.trim();
+      const bio = $$("cg-bio").value.trim();
+      localStorage.setItem("cgBio:" + me.id, bio);
+      const r = await api("profile", {
+        ...me,
+        name,
+        email,
+        bio,
+        avatar: avatarData,
+      });
+      btn.disabled = false;
+      if (r) {
+        me = { ...me, ...r.me, bio };
+        note("Профиль сохранён");
+        openProfileSheet();
+      }
+    };
+
+    $$("cg-out").onclick = () => logout();
+  }
+
+  /* ============================================================
+     8. Свайп вправо для выхода из чата
+     ============================================================ */
+  (function swipeBack() {
+    const el = $$("room");
+    let sx = 0,
+      sy = 0,
+      dx = 0,
+      active = false,
+      dragging = false;
+
+    const reset = (animate) => {
+      el.style.transition = animate ? "transform .34s cubic-bezier(.22,1,.36,1)" : "none";
+      el.style.transform = "";
+      el.style.boxShadow = "";
+      setTimeout(() => (el.style.transition = ""), 360);
+    };
+
+    el.addEventListener(
+      "touchstart",
+      (e) => {
+        if (e.touches.length !== 1) return;
+        if (e.target.closest("input,textarea,select,button,#stickers")) return;
+        const t = e.touches[0];
+        sx = t.clientX;
+        sy = t.clientY;
+        dx = 0;
+        active = true;
+        dragging = false;
+      },
+      { passive: true }
+    );
+
+    el.addEventListener(
+      "touchmove",
+      (e) => {
+        if (!active) return;
+        const t = e.touches[0];
+        const mx = t.clientX - sx;
+        const my = t.clientY - sy;
+
+        if (!dragging) {
+          if (Math.abs(my) > Math.abs(mx) || mx <= 0) {
+            active = false;
+            return;
+          }
+          if (mx < 10) return;
+          dragging = true;
+          el.style.transition = "none";
+        }
+
+        dx = Math.max(0, mx);
+        el.style.transform = "translateX(" + dx + "px)";
+        el.style.boxShadow =
+          "-" + Math.min(dx, 260) + "px 0 40px rgba(0,0,0,.45)";
+      },
+      { passive: true }
+    );
+
+    const finish = () => {
+      if (!active) return;
+      active = false;
+      if (!dragging) return;
+      dragging = false;
+
+      if (dx > innerWidth * 0.3) {
+        el.style.transition = "transform .28s cubic-bezier(.22,1,.36,1)";
+        el.style.transform = "translateX(105%)";
+        el.style.boxShadow = "";
+        setTimeout(() => {
+          closeRoom();
+          el.style.transition = "none";
+          el.style.transform = "";
+          setTimeout(() => (el.style.transition = ""), 60);
+        }, 240);
+      } else {
+        reset(true);
+      }
+      dx = 0;
+    };
+
+    el.addEventListener("touchend", finish, { passive: true });
+    el.addEventListener("touchcancel", finish, { passive: true });
+  })();
+
+  /* ============================================================
+     9. Панель стикеров и эмодзи
+     ============================================================ */
+  const STICKER_IDS = [
+    "st1", "st2", "st3", "st4",
+    "st5", "st6", "st7", "st8",
+    "st9", "st10", "st11", "st12",
+    "st13", "st14", "st15", "st16",
+  ];
+
+  const EMOJIS = [
+    "😺", "😻", "🙀", "😹",
+    "🐾", "🐱", "❤️", "🔥",
+    "✨", "🌟", "🎉", "🎈",
+    "☕", "🍕", "🌙", "☀️",
+    "🚀", "👑", "🌈", "🍦",
+    "⚡", "🌸", "💙", "💜",
+  ];
+
+  const stickersBox = $$("stickers");
+  stickersBox.innerHTML =
+    '<div class="st-tabs">' +
+    '<button type="button" class="st-tab on" data-s="stickers">Стикеры</button>' +
+    '<button type="button" class="st-tab" data-s="emoji">Эмодзи</button>' +
+    "</div>" +
+    '<div class="st-grid" id="st-grid"></div>';
+
+  function fillStickerGrid(kind) {
+    const g = $$("st-grid");
+    g.replaceChildren();
+    if (kind === "emoji") {
+      for (const e of EMOJIS) {
+        g.append(button(e, () => sendEmoji(e), "st-cell"));
+      }
+    } else {
+      for (const id of STICKER_IDS) {
+        g.append(button(icon(id), () => send(id), "st-cell"));
+      }
+    }
+  }
+  fillStickerGrid("stickers");
+
+  stickersBox.querySelectorAll(".st-tab").forEach((b) => {
+    b.onclick = () => {
+      stickersBox
+        .querySelectorAll(".st-tab")
+        .forEach((x) => x.classList.toggle("on", x === b));
+      fillStickerGrid(b.dataset.s);
+      stickersBox.scrollTop = 0;
+    };
+  });
+
+  async function sendEmoji(e) {
+    if (!room) return;
+    const chat = room.id;
+    $$("stickers").hidden = true;
+    const r = await api("send", { chat, text: e, sticker: "" });
+    if (r && $$("thread")) {
+      $$("thread").scrollTop = $$("thread").scrollHeight;
+    }
+  }
+
+  /* ============================================================
+     10. Финальная синхронизация
+     ============================================================ */
+  sidebar.classList.remove("cg-search-open");
+  if ($$("search")) $$("search").oninput = (function () {
+    let t;
+    return function () {
+      clearTimeout(t);
+      t = setTimeout(() => list(), 190);
+    };
+  })();
+})();
+</script>
+  </body>
+</html>
